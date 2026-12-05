@@ -1,14 +1,27 @@
 ---
 import Comments from '../components/Comments.astro';
 import FormattedDate from '../components/FormattedDate.astro';
-import { PERSON, SITE_TITLE } from '../consts';
+import { personOf, SITE_TITLE } from '../consts';
+import { type Lang, langOf, localize, SCHEMA_LANG, ui } from '../i18n';
 import type { Post } from '../lib/posts';
 import Base from './Base.astro';
 
-type Props = Post['data'] & { id: string; prev?: Post; next?: Post };
+type Props = Post['data'] & {
+	id: string;
+	prev?: Post;
+	next?: Post;
+	/** 이 글이 있는 언어들. 번역이 없는 언어로는 전환 링크·hreflang을 걸지 않는다. */
+	langs: Lang[];
+};
 
-const { id, title, description, pubDate, updatedDate, tags, prev, next } = Astro.props;
-const url = new URL(`/blog/${id}/`, Astro.site).href;
+const { id, title, description, pubDate, updatedDate, tags, prev, next, langs } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const t = ui(lang);
+const PERSON = personOf(lang);
+const path = `/blog/${id}/`;
+const alternates = Object.fromEntries(langs.map((l) => [l, localize(path, l)]));
+const url = new URL(localize(path, lang), Astro.site).href;
+const home = new URL(localize('/', lang), Astro.site).href;
 const site = new URL('/', Astro.site).href;
 
 // 검색엔진·AI가 읽는 글 정보(schema.org BlogPosting)와 경로(BreadcrumbList).
@@ -23,7 +36,11 @@ const jsonLd = [
 		description: description ?? title,
 		datePublished: pubDate.toISOString(),
 		dateModified: (updatedDate ?? pubDate).toISOString(),
-		inLanguage: 'ko-KR',
+		inLanguage: SCHEMA_LANG[lang],
+		// 한국어가 원문, 영어는 번역본.
+		...(lang === 'en'
+			? { translationOfWork: { '@id': `${new URL(path, Astro.site).href}#article` } }
+			: langs.includes('en') && { workTranslation: { '@id': `${new URL(localize(path, 'en'), Astro.site).href}#article` } }),
 		keywords: tags.join(', '),
 		image: new URL('/og.png', Astro.site).href,
 		author: { '@id': PERSON['@id'], '@type': 'Person', name: PERSON.name, url: PERSON.url },
@@ -34,7 +51,7 @@ const jsonLd = [
 		'@context': 'https://schema.org',
 		'@type': 'BreadcrumbList',
 		itemListElement: [
-			{ '@type': 'ListItem', position: 1, name: SITE_TITLE, item: site },
+			{ '@type': 'ListItem', position: 1, name: SITE_TITLE, item: home },
 			{ '@type': 'ListItem', position: 2, name: title, item: url },
 		],
 	},
@@ -49,6 +66,7 @@ const jsonLd = [
 	modified={updatedDate}
 	tags={tags}
 	jsonLd={jsonLd}
+	alternates={alternates}
 >
 	<article>
 		<header class="post-head">
@@ -57,14 +75,14 @@ const jsonLd = [
 				<FormattedDate date={pubDate} />
 				{updatedDate && (
 					<span>
-						{' · 수정 '}
+						{` · ${t.updated} `}
 						<FormattedDate date={updatedDate} />
 					</span>
 				)}
 				{tags.map((tag) => (
 					<span>
 						{' · '}
-						<a class="tag" href={`/tags/${tag}/`}>#{tag}</a>
+						<a class="tag" href={localize(`/tags/${tag}/`, lang)}>#{tag}</a>
 					</span>
 				))}
 			</p>
@@ -74,23 +92,23 @@ const jsonLd = [
 		</div>
 	</article>
 	{(prev || next) && (
-		<nav class="series" aria-label="연재 이전 글, 다음 글">
+		<nav class="series" aria-label={t.seriesNav}>
 			{prev ? (
-				<a class="prev" href={`/blog/${prev.id}/`} rel="prev">
-					<span>← 이전 글</span>
+				<a class="prev" href={localize(`/blog/${prev.id}/`, lang)} rel="prev">
+					<span>{t.prev}</span>
 					{prev.data.title}
 				</a>
 			) : <span />}
 			{next && (
-				<a class="next" href={`/blog/${next.id}/`} rel="next">
-					<span>다음 글 →</span>
+				<a class="next" href={localize(`/blog/${next.id}/`, lang)} rel="next">
+					<span>{t.next}</span>
 					{next.data.title}
 				</a>
 			)}
 		</nav>
 	)}
 	<Comments />
-	<p class="back"><a href="/">← 글 목록</a></p>
+	<p class="back"><a href={localize('/', lang)}>{t.backToList}</a></p>
 </Base>
 
 <style>

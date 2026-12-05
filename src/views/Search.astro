@@ -1,0 +1,246 @@
+---
+import { langOf, localize, ui } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+const lang = langOf(Astro.url.pathname);
+const t = ui(lang).search;
+// 화면 문구와 색인 주소는 data-*로 넘겨 스크립트 하나가 두 언어를 다 처리한다.
+const strings = JSON.stringify({ more: t.more, lines: t.lines, none: t.none, regexError: t.regexError, lang });
+---
+
+<Base title={t.title} description={t.description} noindex>
+	<form
+		class="search"
+		action={localize('/search/', lang)}
+		method="get"
+		role="search"
+		data-index={localize('/search-index.json', lang)}
+		data-prefix={localize('', lang)}
+		data-strings={strings}
+	>
+		<input
+			id="q"
+			name="q"
+			type="search"
+			placeholder={t.placeholder}
+			autocomplete="off"
+			spellcheck="false"
+			autofocus
+		/>
+	</form>
+	<p id="status" class="status" aria-live="polite"></p>
+	<div id="results"></div>
+	<noscript><p class="status">{t.noscript}</p></noscript>
+</Base>
+
+<script>
+	type Line = { t: string; h?: string };
+	type Doc = { id: string; title: string; date: string; lines: Line[] };
+
+	const SHOW = 5; // 글마다 처음 보여 줄 줄 수
+	const form = document.querySelector('form.search') as HTMLFormElement;
+	const S = JSON.parse(form.dataset.strings!) as { more: string; lines: string; none: string; regexError: string; lang: string };
+	const prefix = form.dataset.prefix ?? '';
+	const found = (d: number, l: number) =>
+		S.lang === 'en' ? `Found ${l} lines in ${d} posts.` : `글 ${d}개에서 ${l}줄 찾았습니다.`;
+	const input = document.getElementById('q') as HTMLInputElement;
+	const status = document.getElementById('status')!;
+	const results = document.getElementById('results')!;
+
+	let docs: Doc[] | null = null;
+	const load = async () => (docs ??= await (await fetch(form.dataset.index!)).json());
+
+	const esc = (s: string) =>
+		s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+	// "/패턴/" 또는 "/패턴/i" 는 정규식, 나머지는 대소문자 무시 문자열 그대로.
+	function toRegex(q: string): RegExp | string {
+		const m = q.match(/^\/(.+)\/([a-z]*)$/);
+		try {
+			if (m) return new RegExp(m[1], m[2].includes('g') ? m[2] : m[2] + 'g');
+		} catch (e) {
+			return `${S.regexError}: ${(e as Error).message}`;
+		}
+		return new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+	}
+
+	function highlight(text: string, re: RegExp): { html: string; first: string } {
+		let html = '';
+		let last = 0;
+		let first = '';
+		re.lastIndex = 0;
+		for (const m of text.matchAll(re)) {
+			if (!m[0]) break;
+			first ||= m[0];
+			html += esc(text.slice(last, m.index)) + `<mark>${esc(m[0])}</mark>`;
+			last = m.index! + m[0].length;
+		}
+		return { html: html + esc(text.slice(last)), first };
+	}
+
+	function render(q: string) {
+		if (!docs) return;
+		if (!q.trim()) {
+			status.textContent = '';
+			results.innerHTML = '';
+			return;
+		}
+		const re = toRegex(q.trim());
+		if (typeof re === 'string') {
+			status.textContent = re;
+			results.innerHTML = '';
+			return;
+		}
+
+		let lineCount = 0;
+		const blocks: string[] = [];
+		for (const d of docs) {
+			const titleHit = highlight(d.title, re);
+			const hits: { html: string; first: string; h?: string }[] = [];
+			for (const l of d.lines) {
+				const r = highlight(l.t, re);
+				if (r.first) hits.push({ ...r, h: l.h });
+			}
+			if (!hits.length && !titleHit.first) continue;
+			lineCount += hits.length;
+
+			const url = `${prefix}/blog/${d.id}/`;
+			const rows = hits.map((x, i) => {
+				const href = `${url}#:~:text=${encodeURIComponent(x.first)}`;
+				const sec = x.h ? `<span class="sec">${esc(x.h)}</span>` : '';
+				return `<li${i >= SHOW ? ' hidden' : ''}><a href="${href}">${sec}<code>${x.html}</code></a></li>`;
+			});
+			const more =
+				hits.length > SHOW ? `<button type="button" class="more">${hits.length - SHOW}${S.more}</button>` : '';
+			blocks.push(`
+				<section class="doc">
+					<header>
+						<a class="title" href="${url}">${titleHit.first ? titleHit.html : esc(d.title)}</a>
+						<span class="count">${hits.length}${S.lines} · ${d.date}</span>
+					</header>
+					${rows.length ? `<ul class="lines">${rows.join('')}</ul>` : ''}
+					${more}
+				</section>`);
+		}
+
+		status.textContent = blocks.length ? found(blocks.length, lineCount) : S.none;
+		results.innerHTML = blocks.join('');
+	}
+
+	results.addEventListener('click', (e) => {
+		const btn = (e.target as HTMLElement).closest('button.more');
+		if (!btn) return;
+		btn.previousElementSibling?.querySelectorAll('li[hidden]').forEach((li) => li.removeAttribute('hidden'));
+		btn.remove();
+	});
+
+	let timer: number | undefined;
+	input.addEventListener('input', () => {
+		clearTimeout(timer);
+		timer = window.setTimeout(async () => {
+			const q = input.value;
+			const url = new URL(location.href);
+			if (q) url.searchParams.set('q', q);
+			else url.searchParams.delete('q');
+			history.replaceState(null, '', url);
+			await load();
+			render(q);
+		}, 120);
+	});
+	form.addEventListener('submit', (e) => e.preventDefault());
+
+	const initial = new URLSearchParams(location.search).get('q') ?? '';
+	if (initial) {
+		input.value = initial;
+		load().then(() => render(initial));
+	}
+</script>
+
+<style>
+	.search input {
+		width: 100%;
+		padding: 0.7rem 0.9rem;
+		font: inherit;
+		font-size: 1rem;
+		color: var(--fg);
+		background: var(--bg);
+		border: 1px solid var(--line);
+		border-radius: 6px;
+		outline: none;
+	}
+	.search input:focus {
+		border-color: var(--accent);
+	}
+	.status {
+		color: var(--muted);
+		font-size: 0.88rem;
+		margin: 0.9rem 0 0.5rem;
+	}
+	#results :global(.doc) {
+		padding: 1.1rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+	#results :global(.doc header) {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1rem;
+	}
+	#results :global(.title) {
+		font-weight: 600;
+		color: var(--fg);
+		text-decoration: none;
+	}
+	#results :global(.title:hover) {
+		color: var(--accent);
+	}
+	#results :global(.count) {
+		flex-shrink: 0;
+		color: var(--muted);
+		font-size: 0.85rem;
+		font-variant-numeric: tabular-nums;
+	}
+	#results :global(.lines) {
+		list-style: none;
+		margin: 0.6rem 0 0;
+		padding: 0;
+	}
+	#results :global(.lines a) {
+		display: block;
+		padding: 0.3rem 0.6rem;
+		border-left: 2px solid var(--line);
+		color: var(--fg);
+		text-decoration: none;
+	}
+	#results :global(.lines a:hover) {
+		border-left-color: var(--accent);
+		background: var(--code-bg);
+	}
+	#results :global(.sec) {
+		display: block;
+		color: var(--muted);
+		font-size: 0.78rem;
+	}
+	#results :global(.lines code) {
+		font-size: 0.86rem;
+		white-space: pre-wrap;
+		word-break: break-word;
+		background: none;
+		padding: 0;
+	}
+	#results :global(mark) {
+		background: color-mix(in srgb, var(--accent) 25%, transparent);
+		color: inherit;
+		border-radius: 2px;
+	}
+	#results :global(.more) {
+		margin-top: 0.4rem;
+		padding: 0;
+		font: inherit;
+		font-size: 0.85rem;
+		color: var(--accent);
+		background: none;
+		border: 0;
+		cursor: pointer;
+	}
+</style>

@@ -1,0 +1,27 @@
+---
+import { localize } from '../../../i18n';
+import { getPosts } from '../../../lib/posts';
+import TagList from '../../../views/TagList.astro';
+
+export async function getStaticPaths() {
+	const [ko, en] = await Promise.all([getPosts('ko'), getPosts('en')]);
+	const posts = { ko, en }['en'];
+	const has = (list: typeof ko, tag: string) => list.some((p) => p.data.tags.includes(tag));
+	const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+	return tags.map((tag) => ({
+		params: { tag },
+		props: {
+			posts: posts.filter((p) => p.data.tags.includes(tag)),
+			// 같은 태그가 다른 언어에도 있을 때만 그 언어 페이지를 짝으로 건다.
+			alternates: Object.fromEntries(
+				(['ko', 'en'] as const).filter((l) => has({ ko, en }[l], tag)).map((l) => [l, localize(`/tags/${tag}/`, l)]),
+			),
+		},
+	}));
+}
+
+const { tag } = Astro.params;
+const { posts, alternates } = Astro.props;
+---
+
+<TagList tag={tag} posts={posts} alternates={alternates} />

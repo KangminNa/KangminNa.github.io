@@ -2,19 +2,28 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import { basePath, HTML_LANG, type Lang, langOf, localize } from '../i18n';
 
-type Props = import('../components/BaseHead.astro').Props;
+type HeadProps = import('../components/BaseHead.astro').Props;
+type Props = Omit<HeadProps, 'alternates'> & { alternates?: HeadProps['alternates'] };
 
+const lang = langOf(Astro.url.pathname);
+// 기본: 두 언어 모두 같은 경로에 있다. 번역이 없는 글처럼 예외는 페이지가 직접 넘긴다.
+const path = basePath(Astro.url.pathname);
+const alternates: Partial<Record<Lang, string>> = Astro.props.alternates ?? {
+	ko: localize(path, 'ko'),
+	en: localize(path, 'en'),
+};
 ---
 
 <!doctype html>
-<html lang="ko">
+<html lang={HTML_LANG[lang]}>
 	<head>
-		<BaseHead {...Astro.props} />
+		<BaseHead {...Astro.props} alternates={alternates} />
 	</head>
 	<body>
 		<div class="wrap">
-			<Header />
+			<Header alternates={alternates} />
 			<main>
 				<slot />
 			</main>

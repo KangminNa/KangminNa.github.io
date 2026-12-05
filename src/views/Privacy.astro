@@ -1,0 +1,90 @@
+---
+import { LINKS } from '../consts';
+import { langOf } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+const lang = langOf(Astro.url.pathname);
+---
+
+{lang === 'ko' ? (
+<Base title="개인정보처리방침" description="이 블로그가 쓰는 외부 서비스와 쿠키에 대한 안내입니다.">
+	<article class="prose">
+			<h1>개인정보처리방침</h1>
+			<p>
+				이 블로그는 직접 회원가입을 받거나 방문자의 개인정보를 저장하지 않습니다. 다만 아래 외부 서비스를 쓰고 있어, 그 서비스들이
+				방문자의 브라우저에 쿠키를 두거나 정보를 받을 수 있습니다.
+			</p>
+	
+			<h2>광고 (Google AdSense)</h2>
+			<p>
+				이 블로그는 Google AdSense로 광고를 보여 줍니다. Google을 비롯한 제3자 광고 공급업체는 쿠키를 사용해 방문자가 이 사이트나
+				다른 사이트를 방문한 기록을 바탕으로 광고를 게재합니다. Google은 광고 쿠키를 사용해 방문자에게 맞는 광고를 보여 줄 수
+				있습니다.
+			</p>
+			<ul>
+				<li>
+					맞춤 광고는 <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google 광고 설정</a>에서 끌 수
+					있습니다.
+				</li>
+				<li>
+					자세한 내용은
+					<a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener">Google 광고 정책</a>을
+					참고해 주세요.
+				</li>
+			</ul>
+	
+			<h2>댓글 (giscus · GitHub Discussions)</h2>
+			<p>
+				글 아래 댓글은 <a href="https://giscus.app/ko" target="_blank" rel="noopener">giscus</a>를 통해 GitHub Discussions에
+				저장됩니다. 댓글을 쓰려면 GitHub로 로그인해야 하며, 쓴 댓글은 GitHub 계정 이름과 함께 공개됩니다. 댓글은 GitHub에서 직접
+				고치거나 지울 수 있습니다.
+			</p>
+	
+			<h2>호스팅</h2>
+			<p>이 블로그는 GitHub Pages에서 제공되며, GitHub는 서비스 운영을 위해 접속 기록(IP 주소 등)을 남길 수 있습니다.</p>
+	
+			<h2>문의</h2>
+			<p>개인정보와 관련한 문의는 <a href={LINKS.email}>nkm@moida.ai.kr</a>로 보내 주세요.</p>
+		</article>
+</Base>
+) : (
+<Base title="Privacy Policy" description="The third-party services and cookies this blog uses.">
+	<article class="prose">
+		<h1>Privacy Policy</h1>
+		<p>
+			This blog does not take sign-ups or store visitors' personal information itself. It does use the third-party services
+			below, which may set cookies in your browser or receive information from it.
+		</p>
+
+		<h2>Ads (Google AdSense)</h2>
+		<p>
+			This blog shows ads through Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on
+			your prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners
+			to serve ads to you based on your visits to this site and/or other sites on the Internet.
+		</p>
+		<ul>
+			<li>
+				You can opt out of personalized advertising in
+				<a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a>.
+			</li>
+			<li>
+				For details, see
+				<a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">how Google uses cookies in advertising</a>.
+			</li>
+		</ul>
+
+		<h2>Comments (giscus · GitHub Discussions)</h2>
+		<p>
+			Comments under posts are stored in GitHub Discussions through <a href="https://giscus.app" target="_blank" rel="noopener">giscus</a>.
+			You need to sign in with GitHub to comment, and your comments are public along with your GitHub username. You can
+			edit or delete them directly on GitHub.
+		</p>
+
+		<h2>Hosting</h2>
+		<p>This blog is served by GitHub Pages. GitHub may keep access logs (such as IP addresses) to run the service.</p>
+
+		<h2>Contact</h2>
+		<p>For privacy questions, email <a href={LINKS.email}>nkm@moida.ai.kr</a>.</p>
+	</article>
+</Base>
+)}

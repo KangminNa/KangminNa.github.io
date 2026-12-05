@@ -1,0 +1,93 @@
+---
+import FormattedDate from '../components/FormattedDate.astro';
+import { SITE_TITLE } from '../consts';
+import { langOf, localize, ui } from '../i18n';
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib/posts';
+
+const lang = langOf(Astro.url.pathname);
+const t = ui(lang);
+const posts = await getPosts(lang);
+---
+
+<Base title={SITE_TITLE} description={t.siteDescription}>
+	<form class="search" action={localize('/search/', lang)} method="get" role="search">
+		<input name="q" type="search" placeholder={t.searchPosts} autocomplete="off" aria-label={t.searchPosts} />
+	</form>
+	{posts.length === 0 ? (
+		<p class="empty">{t.noPosts}</p>
+	) : (
+		<ul class="posts">
+			{posts.map((post) => (
+				<li>
+					<a href={localize(`/blog/${post.id}/`, lang)}>
+						<span class="title">{post.data.title}</span>
+						<FormattedDate date={post.data.pubDate} />
+					</a>
+					{post.data.description && <p class="desc">{post.data.description}</p>}
+				</li>
+			))}
+		</ul>
+	)}
+</Base>
+
+<style>
+	.search {
+		margin-bottom: 1.5rem;
+	}
+	.search input {
+		width: 100%;
+		padding: 0.6rem 0.85rem;
+		font: inherit;
+		font-size: 0.95rem;
+		color: var(--fg);
+		background: var(--bg);
+		border: 1px solid var(--line);
+		border-radius: 6px;
+		outline: none;
+	}
+	.search input:focus {
+		border-color: var(--accent);
+	}
+	.empty {
+		color: var(--muted);
+	}
+	.posts {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.posts li {
+		padding: 1.1rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+	.posts li:first-child {
+		border-top: 1px solid var(--line);
+	}
+	.posts a {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1rem;
+		color: var(--fg);
+		text-decoration: none;
+	}
+	.posts a:hover .title {
+		color: var(--accent);
+	}
+	.title {
+		font-size: 0.98rem;
+		font-weight: 600;
+	}
+	.posts :global(time) {
+		font-size: 0.98rem;
+		flex-shrink: 0;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+	.desc {
+		font-size: 0.88rem;
+		margin: 0.35rem 0 0;
+		color: var(--muted);
+	}
+</style>

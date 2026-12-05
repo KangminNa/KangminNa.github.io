@@ -1,13 +1,16 @@
 ---
 import { LINKS } from '../consts';
+import { langOf, localize, ui } from '../i18n';
+
+const lang = langOf(Astro.url.pathname);
 ---
 
 <footer>
 	<a href={LINKS.github} target="_blank" rel="noopener">GitHub</a>
 	<a href={LINKS.linkedin} target="_blank" rel="noopener">LinkedIn</a>
 	<a href={LINKS.email}>Email</a>
-	<a href="/rss.xml">RSS</a>
-	<a href="/privacy/">개인정보처리방침</a>
+	<a href={localize('/rss.xml', lang)}>RSS</a>
+	<a href={localize('/privacy/', lang)}>{ui(lang).privacy}</a>
 </footer>
 
 <style>

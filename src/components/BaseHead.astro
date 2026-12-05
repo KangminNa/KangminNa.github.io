@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import { PERSON, SITE_TITLE } from '../consts';
+import { personOf, SITE_TITLE } from '../consts';
+import { HTML_LANG, LANGS, type Lang, langOf, OG_LOCALE, SCHEMA_LANG } from '../i18n';
 
 export interface Props {
 	title: string;
@@ -16,10 +17,15 @@ export interface Props {
 	jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 	/** 검색 결과처럼 색인할 필요 없는 페이지. */
 	noindex?: boolean;
+	/** 언어별 같은 페이지 경로. 없는 언어는 빼고 넘긴다. Base가 채워 준다. */
+	alternates: Partial<Record<Lang, string>>;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const { title, description, type = 'website', published, modified, tags = [], image = '/og.png', jsonLd, noindex } = Astro.props;
+const { title, description, type = 'website', published, modified, tags = [], image = '/og.png', jsonLd, noindex, alternates } =
+	Astro.props;
+const lang = langOf(Astro.url.pathname);
+const PERSON = personOf(lang);
 const fullTitle = title === SITE_TITLE ? title : `${title} · ${SITE_TITLE}`;
 const imageURL = new URL(image, Astro.site);
 
@@ -32,11 +38,11 @@ const ld = [
 		'@id': `${site}#website`,
 		url: site,
 		name: SITE_TITLE,
-		inLanguage: 'ko-KR',
+		inLanguage: SCHEMA_LANG[lang],
 		author: { '@id': `${site}#person` },
 		potentialAction: {
 			'@type': 'SearchAction',
-			target: `${site}search/?q={query}`,
+			target: `${site}${lang === 'en' ? 'en/' : ''}search/?q={query}`,
 			'query-input': 'required name=query',
 		},
 	},
@@ -49,13 +55,22 @@ const ld = [
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="sitemap" href="/sitemap-index.xml" />
-<link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={new URL('rss.xml', Astro.site)} />
+<link
+	rel="alternate"
+	type="application/rss+xml"
+	title={SITE_TITLE}
+	href={new URL(lang === 'en' ? 'en/rss.xml' : 'rss.xml', Astro.site)}
+/>
 <link rel="alternate" type="text/plain" title="llms.txt" href={new URL('llms.txt', Astro.site)} />
 <link
 	rel="stylesheet"
 	href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
 />
 <link rel="canonical" href={canonicalURL} />
+{LANGS.filter((l) => alternates[l]).map((l) => (
+	<link rel="alternate" hreflang={HTML_LANG[l]} href={new URL(alternates[l]!, Astro.site)} />
+))}
+{alternates.ko && <link rel="alternate" hreflang="x-default" href={new URL(alternates.ko, Astro.site)} />}
 <script
 	is:inline
 	async
@@ -70,7 +85,8 @@ const ld = [
 {noindex && <meta name="robots" content="noindex, follow" />}
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={SITE_TITLE} />
-<meta property="og:locale" content="ko_KR" />
+<meta property="og:locale" content={OG_LOCALE[lang]} />
+{LANGS.filter((l) => l !== lang && alternates[l]).map((l) => <meta property="og:locale:alternate" content={OG_LOCALE[l]} />)}
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />

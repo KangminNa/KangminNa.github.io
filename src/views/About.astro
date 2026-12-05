@@ -1,0 +1,176 @@
+---
+import { LINKS, personOf } from '../consts';
+import { PROFILE } from '../data/profile';
+import { langOf } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+const lang = langOf(Astro.url.pathname);
+const p = PROFILE[lang];
+const PERSON = personOf(lang);
+---
+
+<Base
+	title={p.title}
+	description={p.description}
+	jsonLd={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@id': PERSON['@id'] } }}
+>
+	<section class="intro">
+		<h1>{p.headline}</h1>
+		{p.intro.map((text) => <p>{text}</p>)}
+		<ul class="links">
+			<li><span>github</span><a href={LINKS.github} target="_blank" rel="noopener">github.com/KangminNa</a></li>
+			<li><span>linkedin</span><a href={LINKS.linkedin} target="_blank" rel="noopener">linkedin.com/in/kangminna</a></li>
+			<li><span>mail</span><a href={LINKS.email}>nkm@moida.ai.kr</a></li>
+		</ul>
+	</section>
+
+	<h2>{p.headings.career}</h2>
+	{p.career.map((c) => (
+		<article class="block">
+			<header>
+				<strong>{c.org}</strong>
+				<span class="period">{c.period}</span>
+			</header>
+			<p class="meta">{c.role}</p>
+			<p class="summary">{c.summary}</p>
+			{c.items.map((it) => (
+				<div class="item">
+					<h3>{it.title}</h3>
+					{it.q && <p class="q">{it.q}</p>}
+					<ul>{it.points.map((pt) => <li>{pt}</li>)}</ul>
+				</div>
+			))}
+		</article>
+	))}
+
+	<h2>{p.headings.projects}</h2>
+	{p.projects.map((pr) => (
+		<article class="block">
+			<header>
+				<a class="pname" href={pr.href} target="_blank" rel="noopener">{pr.name}</a>
+				<span class="period">{pr.period}</span>
+			</header>
+			<p class="meta">{pr.stack}</p>
+			<p class="q">{pr.q}</p>
+			<ul>{pr.points.map((pt) => <li>{pt}</li>)}</ul>
+		</article>
+	))}
+
+	<h2>{p.headings.team}</h2>
+	<ul class="compact">
+		{p.team.map((tm) => (
+			<li>
+				<div><strong>{tm.name}</strong><span class="period">{tm.period}</span></div>
+				<p>{tm.text}</p>
+			</li>
+		))}
+	</ul>
+
+	<h2>{p.headings.education}</h2>
+	<ul class="compact">
+		<li>
+			<div><strong>{p.education.school}</strong><span class="period">{p.education.period}</span></div>
+			<p>{p.education.degree}</p>
+		</li>
+	</ul>
+</Base>
+
+<style>
+	.intro h1 {
+		font-size: 1.45rem;
+		line-height: 1.45;
+		letter-spacing: -0.02em;
+		margin: 0 0 1.25rem;
+	}
+	.intro p {
+		margin: 0 0 1rem;
+	}
+	.links {
+		list-style: none;
+		padding: 0;
+		margin: 1.5rem 0 0;
+		font-size: 0.92rem;
+	}
+	.links li {
+		display: flex;
+		gap: 0.75rem;
+	}
+	.links span {
+		width: 4.5rem;
+		color: var(--muted);
+	}
+	h2 {
+		font-size: 1.15rem;
+		margin: 3.5rem 0 0.5rem;
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid var(--line);
+	}
+	.block {
+		padding: 1.25rem 0 0.5rem;
+	}
+	.block header,
+	.compact li > div {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1rem;
+	}
+	.block strong,
+	.pname {
+		font-size: 1.05rem;
+		font-weight: 700;
+	}
+	.pname {
+		color: var(--fg);
+		text-decoration: none;
+	}
+	.pname:hover {
+		color: var(--accent);
+	}
+	.period {
+		flex-shrink: 0;
+		color: var(--muted);
+		font-size: 0.85rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.meta {
+		margin: 0.1rem 0 0.5rem;
+		color: var(--muted);
+		font-size: 0.88rem;
+	}
+	.summary {
+		margin: 0 0 0.5rem;
+	}
+	.item h3 {
+		font-size: 0.98rem;
+		margin: 1rem 0 0.25rem;
+	}
+	.q {
+		margin: 0.25rem 0 0.4rem;
+		padding-left: 0.75rem;
+		border-left: 3px solid var(--fg);
+		font-weight: 600;
+	}
+	.block ul {
+		margin: 0.25rem 0 0;
+		padding-left: 1.2rem;
+		font-size: 0.95rem;
+	}
+	.block li {
+		margin: 0.15rem 0;
+	}
+	.compact {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.compact li {
+		padding: 0.9rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+	.compact p {
+		margin: 0.2rem 0 0;
+		color: var(--muted);
+		font-size: 0.92rem;
+	}
+</style>
