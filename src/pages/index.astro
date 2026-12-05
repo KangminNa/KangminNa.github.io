@@ -8,7 +8,7 @@ const posts = await getPosts();
 ---
 
 <Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
-	<p class="intro">{SITE_DESCRIPTION}</p>
+	<p class="intro">{SITE_DESCRIPTION} <a href="/about/">소개 보기 →</a></p>
 
 	{posts.length === 0 ? (
 		<p class="empty">아직 올린 글이 없어요.</p>
