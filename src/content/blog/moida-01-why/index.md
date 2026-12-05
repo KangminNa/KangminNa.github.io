@@ -3,7 +3,7 @@ title: "Moida 1. 개발 블로그를 만들려다가"
 description: "블로그를 만들려고 시작한 프로젝트가 블로그가 아니게 된 두 달"
 pubDate: 2026-12-06
 tags: [moida, claude, ai-agent]
-draft: true
+draft: false
 ---
 
 개발자라면 개발 블로그를 어떻게 할지 한 번쯤 고민해 보셨을 거라고 생각합니다.
