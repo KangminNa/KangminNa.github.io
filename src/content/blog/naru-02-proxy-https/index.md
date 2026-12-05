@@ -1,6 +1,6 @@
 ---
-title: "나루 2. 도메인마다 HTTPS를, 관리 화면도 프록시 뒤로"
-description: "NPM에서 당연하게 쓰던 인증서 기능을 직접 만들어 보니 생각보다 할 게 많았던 이야기"
+title: "나루 2. 리버스 프록시 HTTPS 직접 구현: 멀티 도메인·와일드카드 인증서와 자체 서명"
+description: "Let's Encrypt로 도메인 여러 개를 인증서 한 장에 담고, 와일드카드 인증서와 자체 서명 인증서를 지원하고, 관리 화면까지 HTTPS 프록시 뒤로 옮긴 과정."
 pubDate: 2026-07-29
 tags: [naru, https, reverse-proxy]
 ---

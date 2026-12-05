@@ -1,6 +1,6 @@
 ---
-title: "나루 7. Node에서 Go로, Shelf에서 Naru로"
-description: "두 달 쓰면서 부딪힌 불편 열한 가지를 모아 놓고 보니, 다시 만드는 게 맞겠더라는 이야기"
+title: "나루 7. Node.js에서 Go로 다시 만든 이유"
+description: "두 달 운영하며 모은 불편 열한 가지와 그 공통 원인, Go를 고른 이유, 이미 돌고 있는 서비스를 새 버전이 넘겨받는 방법까지. Node.js로 만든 도구를 Go로 재작성한 기록."
 pubDate: 2026-10-08
 tags: [naru, go, ux]
 ---

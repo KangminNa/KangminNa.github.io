@@ -1,6 +1,6 @@
 ---
-title: "나루 13. Compose 배포와 사라질 뻔한 데이터"
-description: "compose 파일을 통째로 배포하게 한 이야기, 작업 폴더를 바꿔 끼우다 컨테이너가 쓴 데이터를 지우던 버그, 그리고 CHECK 하나 바꾸려고 테이블을 다시 만든 이야기"
+title: "나루 13. Docker Compose 배포와 컨테이너 데이터가 사라지던 버그, SQLite CHECK 제약 바꾸기"
+description: "compose 파일을 통째로 배포하게 만들고, 작업 폴더를 바꿔 끼우다 컨테이너 데이터를 지우던 버그를 고치고, SQLite CHECK 제약 하나 바꾸려고 테이블을 다시 만든 기록."
 pubDate: 2026-11-27T10:00:00+09:00
 tags: [naru, docker-compose, sqlite, docker]
 ---

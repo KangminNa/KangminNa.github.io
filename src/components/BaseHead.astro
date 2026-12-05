@@ -1,15 +1,48 @@
 ---
 import '../styles/global.css';
-import { SITE_TITLE } from '../consts';
+import { PERSON, SITE_TITLE } from '../consts';
 
-interface Props {
+export interface Props {
 	title: string;
 	description: string;
+	/** 글 페이지면 'article'. og:type과 article:* 메타가 바뀐다. */
+	type?: 'website' | 'article';
+	published?: Date;
+	modified?: Date;
+	tags?: string[];
+	/** 공유 미리보기 이미지. 사이트 기준 경로나 절대 URL. */
+	image?: string;
+	/** 페이지별 구조화 데이터(schema.org). 사이트 공통 정보는 여기서 붙인다. */
+	jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+	/** 검색 결과처럼 색인할 필요 없는 페이지. */
+	noindex?: boolean;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const { title, description } = Astro.props;
+const { title, description, type = 'website', published, modified, tags = [], image = '/og.png', jsonLd, noindex } = Astro.props;
 const fullTitle = title === SITE_TITLE ? title : `${title} · ${SITE_TITLE}`;
+const imageURL = new URL(image, Astro.site);
+
+// 사이트 전체에 붙는 구조화 데이터: 이 사이트(WebSite)와 쓴 사람(Person).
+const site = new URL('/', Astro.site).href;
+const ld = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'WebSite',
+		'@id': `${site}#website`,
+		url: site,
+		name: SITE_TITLE,
+		inLanguage: 'ko-KR',
+		author: { '@id': `${site}#person` },
+		potentialAction: {
+			'@type': 'SearchAction',
+			target: `${site}search/?q={query}`,
+			'query-input': 'required name=query',
+		},
+	},
+	{ '@context': 'https://schema.org', ...PERSON },
+	...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []),
+];
 ---
 
 <meta charset="utf-8" />
@@ -17,6 +50,7 @@ const fullTitle = title === SITE_TITLE ? title : `${title} · ${SITE_TITLE}`;
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={new URL('rss.xml', Astro.site)} />
+<link rel="alternate" type="text/plain" title="llms.txt" href={new URL('llms.txt', Astro.site)} />
 <link
 	rel="stylesheet"
 	href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
@@ -32,8 +66,24 @@ const fullTitle = title === SITE_TITLE ? title : `${title} · ${SITE_TITLE}`;
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
 
-<meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
-<meta property="og:title" content={fullTitle} />
+<meta name="author" content={PERSON.name} />
+{noindex && <meta name="robots" content="noindex, follow" />}
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE_TITLE} />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content={imageURL} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+{published && <meta property="article:published_time" content={published.toISOString()} />}
+{(modified ?? published) && <meta property="article:modified_time" content={(modified ?? published)!.toISOString()} />}
+{type === 'article' && <meta property="article:author" content={PERSON.url} />}
+{tags.map((t) => <meta property="article:tag" content={t} />)}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />

@@ -1,6 +1,6 @@
 ---
-title: "Moida 1. 개발 블로그를 만들려다가"
-description: "블로그를 만들려고 시작한 프로젝트가 블로그가 아니게 된 두 달"
+title: "Moida 1. 개발 블로그를 만들려다가 AI 에이전트 런타임을 만든 이야기"
+description: "Claude 같은 AI에게 글쓰기와 작업을 맡기려다 개발 블로그 프로젝트가 AI 에이전트 런타임 Moida로 바뀐 두 달. 시안과 설계가 어떻게 바뀌었는지 기록했습니다."
 pubDate: 2026-12-06
 tags: [moida, claude, ai-agent]
 draft: false

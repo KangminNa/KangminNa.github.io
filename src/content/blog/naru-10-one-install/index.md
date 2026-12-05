@@ -1,6 +1,6 @@
 ---
-title: "나루 10. 설치 방식을 하나로"
-description: "Docker와 systemd 두 가지 설치 방식을 만들었다가, 나흘 만에 하나를 통째로 지운 이야기"
+title: "나루 10. Docker와 systemd 설치 방식, 둘 다 만들었다가 하나로 줄인 이유"
+description: "Docker 컨테이너 설치와 systemd 설치 두 가지를 지원했다가 나흘 만에 하나를 지운 이유. 설치 방식의 차이를 한 곳에 가두는 설계와 남은 틈."
 pubDate: 2026-10-14
 tags: [naru, docker, systemd]
 ---

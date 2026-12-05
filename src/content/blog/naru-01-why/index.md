@@ -1,6 +1,6 @@
 ---
-title: "나루 1. Nginx Proxy Manager를 아시나요?"
-description: "NPM을 잘 쓰다가, 결국 직접 만들어 보기로 한 이야기"
+title: "나루 1. Nginx Proxy Manager 대안, 리버스 프록시를 직접 만들기로 한 이유"
+description: "Nginx Proxy Manager(NPM)를 쓰며 겪은 불편: Docker 네트워크를 몰라 컨테이너마다 손이 가고, 배포·로그·장애 알림은 따로였다. 그래서 리버스 프록시와 배포 도구를 직접 만들기로 했습니다."
 pubDate: 2026-07-20
 tags: [naru, docker, nginx-proxy-manager]
 ---

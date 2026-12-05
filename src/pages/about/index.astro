@@ -1,5 +1,5 @@
 ---
-import { LINKS, SITE_TITLE } from '../../consts';
+import { LINKS, PERSON } from '../../consts';
 import Base from '../../layouts/Base.astro';
 
 type Item = { name: string; href?: string; period: string; stack: string; q: string; points: string[] };
@@ -103,7 +103,11 @@ const team = [
 ];
 ---
 
-<Base title="소개" description={`${SITE_TITLE} — 백엔드 개발자`}>
+<Base
+	title="소개"
+	description="ERP 코어와 사내 프레임워크를 만드는 백엔드 개발자 Kangmin Na의 경력과 프로젝트. Go·TypeScript로 리버스 프록시 Naru, AI 에이전트 런타임 Moida를 만들었습니다."
+	jsonLd={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@id': PERSON['@id'] } }}
+>
 	<section class="intro">
 		<h1>ERP 코어와 사내 프레임워크를 만드는 백엔드 개발자입니다.</h1>
 		<p>

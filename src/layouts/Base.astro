@@ -3,18 +3,14 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 
-interface Props {
-	title: string;
-	description: string;
-}
+type Props = import('../components/BaseHead.astro').Props;
 
-const { title, description } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="ko">
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead {...Astro.props} />
 	</head>
 	<body>
 		<div class="wrap">

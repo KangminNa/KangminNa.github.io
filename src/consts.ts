@@ -7,6 +7,19 @@ export const LINKS = {
 	email: 'mailto:nkm@moida.ai.kr',
 };
 
+// 글쓴이 정보. 구조화 데이터(schema.org Person)로 모든 페이지에 들어간다.
+export const PERSON = {
+	'@type': 'Person',
+	'@id': 'https://kangminna.github.io/#person',
+	name: 'Kangmin Na',
+	url: 'https://kangminna.github.io/about/',
+	jobTitle: '백엔드 개발자',
+	worksFor: { '@type': 'Organization', name: '이카운트' },
+	alumniOf: { '@type': 'CollegeOrUniversity', name: '고려대학교 세종캠퍼스' },
+	knowsAbout: ['백엔드', 'Go', 'TypeScript', 'NestJS', 'Docker', 'Caddy', '리버스 프록시', '무중단 배포', 'AI 에이전트', 'MCP'],
+	sameAs: ['https://github.com/KangminNa', 'https://www.linkedin.com/in/kangminna'],
+};
+
 export const PROJECTS = [
 	{
 		name: 'Moida',

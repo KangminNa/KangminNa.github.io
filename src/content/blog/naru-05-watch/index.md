@@ -1,6 +1,6 @@
 ---
-title: "나루 5. 감시와 알림, 그리고 느린 화면"
-description: "앱이 죽으면 알려 주게 만들었더니, 이번엔 화면이 2초씩 걸리기 시작한 이야기"
+title: "나루 5. Docker 컨테이너가 죽으면 웹훅 알림, 그리고 2초 걸리던 대시보드"
+description: "컨테이너 다운·복구·배포 실패를 Discord·Slack 웹훅으로 알리게 만든 방법, 대시보드 Memory 수치가 서버 메모리가 아니었던 이유, 그리고 2초씩 걸리던 화면을 고친 이야기."
 pubDate: 2026-08-31
 tags: [naru, monitoring, performance]
 ---

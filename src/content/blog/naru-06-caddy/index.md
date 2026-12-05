@@ -1,6 +1,6 @@
 ---
-title: "나루 6. 웹서버 엔진을 Caddy로"
-description: "공들여 만든 프록시를 내려놓고 Caddy에 맡기기로 한 이유, 그리고 Caddy를 직접 써 보며 알게 된 것들"
+title: "나루 6. 직접 만든 리버스 프록시 대신 Caddy로 바꾼 이유"
+description: "직접 만든 프록시를 내려놓고 Caddy를 웹서버 엔진으로 쓰기로 한 이유. 관리 소켓으로 설정을 통째로 적용하는 구조와, Caddy를 직접 띄워 보며 알게 된 장단점과 Caddyfile."
 pubDate: 2026-10-04
 tags: [naru, caddy, reverse-proxy]
 ---
