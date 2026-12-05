@@ -1,271 +1,70 @@
 ---
-import { LINKS, SITE_TITLE } from '../consts';
+import FormattedDate from '../components/FormattedDate.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib/posts';
 
-type Item = { name: string; href?: string; period: string; stack: string; q: string; points: string[] };
-
-const career = [
-	{
-		org: '이카운트',
-		role: '선임연구원 · 정규직',
-		period: '2024.12 – 현재',
-		summary: 'ERP 서버와 사내 프레임워크(C++, TypeScript, 자체 JS 인터프리터)를 개발합니다.',
-		items: [
-			{ title: 'ERP 비즈니스 코어 일반화', q: '여러 업무 도메인이 같은 규칙을 각자 구현하는 중복을 어떻게 없앨까?', points: ['도메인마다 흩어진 공통 로직을 하나의 코어로 묶어 설계·개발'] },
-			{ title: '검색엔진 프레임워크', points: ['프레임워크 안의 검색엔진 관련 기능 개발'] },
-			{ title: '팀 RAG 구축 · AX', points: ['개발 조직의 AI 전환 업무, 팀 RAG 구축'] },
-		],
-	},
-	{
-		org: '다돌',
-		role: 'App Developer · 인턴',
-		period: '2023.06 – 2024.12',
-		summary: '커넥티드 키로 차량을 여닫는 모바일 앱(Kotlin, iOS)을 개발했습니다.',
-		items: [
-			{
-				title: '페어링 없는 차량 제어',
-				q: '페어링 없이도 차량과 안정적으로 통신하려면?',
-				points: [
-					'느리고 불안정하던 iBeacon 통신을 BLE GATT 구조로 전환',
-					'AES-256(CBC)·SHA-256 보안 통신, WebView ↔ Native 양방향 동기화',
-					'BLE 디버깅 환경을 직접 만들어 불안정한 구간을 재현하고 개선',
-					'2024 미래내일 일경험 지원사업 성과발표회 대상',
-				],
-			},
-		],
-	},
-];
-
-const projects: Item[] = [
-	{
-		name: 'Moida',
-		href: 'https://github.com/KangminNa/Moida',
-		period: '2026.10 – 현재',
-		stack: 'NestJS · PostgreSQL · MCP · Docker',
-		q: '지시를 늘 따르지는 않는 AI에게 파일·셸·네트워크 권한을 어떻게 줄까?',
-		points: [
-			'서버·러너·작업공간을 분리. 서버에는 AI를 두지 않고 데이터·권한·승인만 맡김',
-			'AI가 바깥과 닿는 창구를 Skill(하는 법)과 함수(MCP 도구) 두 가지로 한정, 작업마다 일회성 토큰',
-			'지시를 어긴 규칙이 보안·돈·되돌릴 수 없는 일에 닿으면 런타임 검사로 승격',
-			'발행·전송·삭제는 사람 승인 뒤 AI 없는 러너가 실행',
-		],
-	},
-	{
-		name: 'Naru',
-		href: 'https://github.com/KangminNa/Naru',
-		period: '2026.09 – 2026.10',
-		stack: 'Go · Caddy · Docker · SQLite',
-		q: '설정 변경과 배포가 실패해도 서비스가 끊기지 않으려면?',
-		points: [
-			'Caddy 설정을 통째로 생성해 관리 소켓으로 적용, 웹서버가 거절하면 이전 설정으로 자동 롤백',
-			'새 컨테이너가 응답한 뒤에만 옛 것을 내리는 무중단 배포. 재배포 중 요청 3,657건 모두 200 (로컬 측정)',
-			'v1(Node) → v2(Go) 재작성, 설계 규칙은 아키텍처 테스트로 강제하고 외부 의존성은 2개',
-		],
-	},
-	{
-		name: 'ProjectSignal',
-		href: 'https://github.com/KangminNa/ProjectSignal',
-		period: '2026.03 – 2026.04',
-		stack: 'NestJS · PostgreSQL · NATS · Redis · BullMQ',
-		q: '이벤트를 잃지 않고, 실패해도 다시 보낼 수 있게 배달하려면?',
-		points: [
-			'Ingest → Route(NATS) → Dispatch → Transport → Log 파이프라인, 채널은 Strategy + Registry로 분리',
-			'Outbox 패턴으로 저장 후 비동기 릴레이, BullMQ 재시도와 배달 로그로 추적',
-			'프로젝트별로 격리한 멀티테넌트 구조',
-		],
-	},
-	{
-		name: 'ZAP',
-		href: 'https://github.com/KangminNa/ZAP',
-		period: '2026.04',
-		stack: 'Fastify · WebSocket · MinIO · Valkey',
-		q: '서버가 파일을 중계하지 않으면서, 지정한 사람만 받게 하려면?',
-		points: [
-			'서버는 메타데이터와 알림만, 파일은 presigned URL로 서버를 거치지 않고 전송',
-			'HMAC 기기 토큰, 30초 일회용 WS 티켓, 지정 수신자 전송 토큰. 자체 점검으로 찾은 19건 수정',
-		],
-	},
-	{
-		name: 'url-preview-engine',
-		href: 'https://github.com/KangminNa/url-preview-engine',
-		period: '2026.03',
-		stack: 'TypeScript · Playwright',
-		q: '사이트마다 다른 HTML에서 쓸 만한 본문만 일관되게 뽑으려면?',
-		points: ['provider·리소스 유형·페이지 종류·상호작용 4축으로 분류, 사이트별 추출 규칙을 Strategy로 주입하고 품질 점수로 본문 선택'],
-	},
-];
-
-const team = [
-	{ name: '시퀀스', period: '2024.10 – 2025.02', text: '16인 팀 개발 리드. MSA 설계, Docker·Jenkins CI/CD, Redis Pub/Sub 실시간 알림' },
-	{ name: '단잠', period: '2024.03 – 2025.02', text: '기숙사 커뮤니티. RabbitMQ 채팅, FCM 푸시, MinIO 이미지 저장. 창업경진대회 우수상' },
-	{ name: 'Heal:IN', period: '2024.07 – 2024.08', text: '기획·총괄. Flutter와 네이티브 모듈로 건강 데이터 수집. SW 융합 해커톤 특별상, 창업경진대회 최우수상' },
-	{ name: 'D4D 해커톤', period: '2026.07', text: '24시간 안에 API 명세 → 구현 → GitHub Webhook + Caddy 자동 배포까지. Track 5 본선' },
-];
+const posts = await getPosts();
 ---
 
-<Base title={SITE_TITLE} description={`${SITE_TITLE} — 백엔드 개발자`}>
-	<section class="intro">
-		<h1>ERP 코어와 사내 프레임워크를 만드는 백엔드 개발자입니다.</h1>
-		<p>
-			이카운트에서 여러 업무 도메인이 함께 쓰는 비즈니스 코어와 검색엔진 프레임워크를 개발하고, 팀 RAG를 구축하며 개발 조직의 AX를 맡고 있습니다.
-		</p>
-		<p>
-			서비스 기능보다 그 뒤에서 시스템이 안전하게 돌아가는 구조를 고민합니다. 중복 없는 공통 코어, 실패해도 끊기지 않는 배포, 모델이 지시를 어겨도 사고로 번지지 않는 AI 실행 환경처럼요. 고민은 직접 만들어 운영해 보며 확인합니다.
-		</p>
-		<ul class="links">
-			<li><span>github</span><a href={LINKS.github} target="_blank" rel="noopener">github.com/KangminNa</a></li>
-			<li><span>linkedin</span><a href={LINKS.linkedin} target="_blank" rel="noopener">linkedin.com/in/kangminna</a></li>
-			<li><span>mail</span><a href={LINKS.email}>nkm@moida.ai.kr</a></li>
-		</ul>
-	</section>
-
-	<h2>경력</h2>
-	{career.map((c) => (
-		<article class="block">
-			<header>
-				<strong>{c.org}</strong>
-				<span class="period">{c.period}</span>
-			</header>
-			<p class="meta">{c.role}</p>
-			<p class="summary">{c.summary}</p>
-			{c.items.map((it) => (
-				<div class="item">
-					<h3>{it.title}</h3>
-					{it.q && <p class="q">{it.q}</p>}
-					<ul>{it.points.map((p) => <li>{p}</li>)}</ul>
-				</div>
+<Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
+	{posts.length === 0 ? (
+		<p class="empty">아직 올린 글이 없어요.</p>
+	) : (
+		<ul class="posts">
+			{posts.map((post) => (
+				<li>
+					<a href={`/blog/${post.id}/`}>
+						<span class="title">{post.data.title}</span>
+						<FormattedDate date={post.data.pubDate} />
+					</a>
+					{post.data.description && <p class="desc">{post.data.description}</p>}
+				</li>
 			))}
-		</article>
-	))}
-
-	<h2>개인 프로젝트</h2>
-	{projects.map((p) => (
-		<article class="block">
-			<header>
-				<a class="pname" href={p.href} target="_blank" rel="noopener">{p.name}</a>
-				<span class="period">{p.period}</span>
-			</header>
-			<p class="meta">{p.stack}</p>
-			<p class="q">{p.q}</p>
-			<ul>{p.points.map((pt) => <li>{pt}</li>)}</ul>
-		</article>
-	))}
-
-	<h2>팀 프로젝트</h2>
-	<ul class="compact">
-		{team.map((t) => (
-			<li>
-				<div><strong>{t.name}</strong><span class="period">{t.period}</span></div>
-				<p>{t.text}</p>
-			</li>
-		))}
-	</ul>
-
-	<h2>학력</h2>
-	<ul class="compact">
-		<li>
-			<div><strong>고려대학교 세종캠퍼스</strong><span class="period">2021 – 2025</span></div>
-			<p>컴퓨터소프트웨어학과 학사</p>
-		</li>
-	</ul>
+		</ul>
+	)}
 </Base>
 
 <style>
-	.intro h1 {
-		font-size: 1.45rem;
-		line-height: 1.45;
-		letter-spacing: -0.02em;
-		margin: 0 0 1.25rem;
-	}
-	.intro p {
-		margin: 0 0 1rem;
-	}
-	.links {
-		list-style: none;
-		padding: 0;
-		margin: 1.5rem 0 0;
-		font-size: 0.92rem;
-	}
-	.links li {
-		display: flex;
-		gap: 0.75rem;
-	}
-	.links span {
-		width: 4.5rem;
+	.empty {
 		color: var(--muted);
 	}
-	h2 {
-		font-size: 1.15rem;
-		margin: 3.5rem 0 0.5rem;
-		padding-bottom: 0.5rem;
+	.posts {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.posts li {
+		padding: 1.1rem 0;
 		border-bottom: 1px solid var(--line);
 	}
-	.block {
-		padding: 1.25rem 0 0.5rem;
+	.posts li:first-child {
+		border-top: 1px solid var(--line);
 	}
-	.block header,
-	.compact li > div {
+	.posts a {
 		display: flex;
 		justify-content: space-between;
 		align-items: baseline;
 		gap: 1rem;
-	}
-	.block strong,
-	.pname {
-		font-size: 1.05rem;
-		font-weight: 700;
-	}
-	.pname {
 		color: var(--fg);
 		text-decoration: none;
 	}
-	.pname:hover {
+	.posts a:hover .title {
 		color: var(--accent);
 	}
-	.period {
-		flex-shrink: 0;
-		color: var(--muted);
-		font-size: 0.85rem;
-		font-variant-numeric: tabular-nums;
-	}
-	.meta {
-		margin: 0.1rem 0 0.5rem;
-		color: var(--muted);
-		font-size: 0.88rem;
-	}
-	.summary {
-		margin: 0 0 0.5rem;
-	}
-	.item h3 {
+	.title {
 		font-size: 0.98rem;
-		margin: 1rem 0 0.25rem;
-	}
-	.q {
-		margin: 0.25rem 0 0.4rem;
-		padding-left: 0.75rem;
-		border-left: 3px solid var(--fg);
 		font-weight: 600;
 	}
-	.block ul {
-		margin: 0.25rem 0 0;
-		padding-left: 1.2rem;
-		font-size: 0.95rem;
-	}
-	.block li {
-		margin: 0.15rem 0;
-	}
-	.compact {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-	}
-	.compact li {
-		padding: 0.9rem 0;
-		border-bottom: 1px solid var(--line);
-	}
-	.compact p {
-		margin: 0.2rem 0 0;
+	.posts :global(time) {
+		font-size: 0.98rem;
+		flex-shrink: 0;
 		color: var(--muted);
-		font-size: 0.92rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.desc {
+		font-size: 0.88rem;
+		margin: 0.35rem 0 0;
+		color: var(--muted);
 	}
 </style>

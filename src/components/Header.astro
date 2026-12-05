@@ -3,14 +3,14 @@ import { LINKS, SITE_TITLE } from '../consts';
 
 const path = Astro.url.pathname;
 const nav = [
-	{ href: '/', label: '소개' },
-	{ href: '/blog/', label: '글' },
+	{ href: '/', label: '글' },
+	{ href: '/about/', label: '소개' },
 	{ href: '/projects/', label: '프로젝트' },
 ];
 const isActive = (href: string) =>
 	href === '/'
-		? path === '/'
-		: path.startsWith(href) || (href === '/blog/' && path.startsWith('/tags/'));
+		? path === '/' || path.startsWith('/blog/') || path.startsWith('/tags/')
+		: path.startsWith(href);
 ---
 
 <header>
