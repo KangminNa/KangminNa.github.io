@@ -1,5 +1,5 @@
 export const SITE_TITLE = '나강민';
-export const SITE_DESCRIPTION = '검색엔진 · ERP 비즈니스 코어 · 프레임워크 · AX · 서버 운영';
+export const SITE_DESCRIPTION = '백엔드 개발자입니다. 검색엔진, ERP 비즈니스 코어, 프레임워크를 만들고 서버를 직접 운영합니다.';
 
 export const LINKS = {
 	github: 'https://github.com/KangminNa',
