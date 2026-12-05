@@ -1,7 +1,7 @@
 ---
 title: "나루 3. 구조 실험: 주석 0줄부터 스펙을 강제하는 테스트까지"
 description: "코드를 예쁘게 만들겠다고 이것저것 해 보다가, 남긴 것과 내려놓은 것"
-pubDate: 2026-08-17
+pubDate: 2026-08-17T10:00:00+09:00
 tags: [naru, refactoring, architecture]
 ---
 

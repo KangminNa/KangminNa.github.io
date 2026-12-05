@@ -1,7 +1,7 @@
 ---
 title: "나루 4. 자기 자신을 배포하는 도구"
 description: "push하면 Shelf가 스스로를 다시 배포하게 만들고, 그날 실서버에서 연달아 터진 네트워크 문제를 고친 하루"
-pubDate: 2026-08-17
+pubDate: 2026-08-17T18:00:00+09:00
 tags: [naru, docker, ci-cd]
 ---
 
