@@ -1,0 +1,229 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="검색" description="글 본문을 줄 단위로 검색합니다.">
+	<form class="search" action="/search/" method="get" role="search">
+		<input
+			id="q"
+			name="q"
+			type="search"
+			placeholder="찾을 말 (정규식은 /패턴/)"
+			autocomplete="off"
+			spellcheck="false"
+			autofocus
+		/>
+	</form>
+	<p id="status" class="status" aria-live="polite"></p>
+	<div id="results"></div>
+	<noscript><p class="status">검색은 자바스크립트가 켜져 있어야 동작합니다.</p></noscript>
+</Base>
+
+<script>
+	type Line = { t: string; h?: string };
+	type Doc = { id: string; title: string; date: string; lines: Line[] };
+
+	const SHOW = 5; // 글마다 처음 보여 줄 줄 수
+	const input = document.getElementById('q') as HTMLInputElement;
+	const status = document.getElementById('status')!;
+	const results = document.getElementById('results')!;
+
+	let docs: Doc[] | null = null;
+	const load = async () => (docs ??= await (await fetch('/search-index.json')).json());
+
+	const esc = (s: string) =>
+		s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+	// "/패턴/" 또는 "/패턴/i" 는 정규식, 나머지는 대소문자 무시 문자열 그대로.
+	function toRegex(q: string): RegExp | string {
+		const m = q.match(/^\/(.+)\/([a-z]*)$/);
+		try {
+			if (m) return new RegExp(m[1], m[2].includes('g') ? m[2] : m[2] + 'g');
+		} catch (e) {
+			return `정규식 오류: ${(e as Error).message}`;
+		}
+		return new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+	}
+
+	function highlight(text: string, re: RegExp): { html: string; first: string } {
+		let html = '';
+		let last = 0;
+		let first = '';
+		re.lastIndex = 0;
+		for (const m of text.matchAll(re)) {
+			if (!m[0]) break;
+			first ||= m[0];
+			html += esc(text.slice(last, m.index)) + `<mark>${esc(m[0])}</mark>`;
+			last = m.index! + m[0].length;
+		}
+		return { html: html + esc(text.slice(last)), first };
+	}
+
+	function render(q: string) {
+		if (!docs) return;
+		if (!q.trim()) {
+			status.textContent = '';
+			results.innerHTML = '';
+			return;
+		}
+		const re = toRegex(q.trim());
+		if (typeof re === 'string') {
+			status.textContent = re;
+			results.innerHTML = '';
+			return;
+		}
+
+		let lineCount = 0;
+		const blocks: string[] = [];
+		for (const d of docs) {
+			const titleHit = highlight(d.title, re);
+			const hits: { html: string; first: string; h?: string }[] = [];
+			for (const l of d.lines) {
+				const r = highlight(l.t, re);
+				if (r.first) hits.push({ ...r, h: l.h });
+			}
+			if (!hits.length && !titleHit.first) continue;
+			lineCount += hits.length;
+
+			const url = `/blog/${d.id}/`;
+			const rows = hits.map((x, i) => {
+				const href = `${url}#:~:text=${encodeURIComponent(x.first)}`;
+				const sec = x.h ? `<span class="sec">${esc(x.h)}</span>` : '';
+				return `<li${i >= SHOW ? ' hidden' : ''}><a href="${href}">${sec}<code>${x.html}</code></a></li>`;
+			});
+			const more =
+				hits.length > SHOW ? `<button type="button" class="more">${hits.length - SHOW}줄 더 보기</button>` : '';
+			blocks.push(`
+				<section class="doc">
+					<header>
+						<a class="title" href="${url}">${titleHit.first ? titleHit.html : esc(d.title)}</a>
+						<span class="count">${hits.length}줄 · ${d.date}</span>
+					</header>
+					${rows.length ? `<ul class="lines">${rows.join('')}</ul>` : ''}
+					${more}
+				</section>`);
+		}
+
+		status.textContent = blocks.length
+			? `글 ${blocks.length}개에서 ${lineCount}줄 찾았습니다.`
+			: '찾은 내용이 없습니다.';
+		results.innerHTML = blocks.join('');
+	}
+
+	results.addEventListener('click', (e) => {
+		const btn = (e.target as HTMLElement).closest('button.more');
+		if (!btn) return;
+		btn.previousElementSibling?.querySelectorAll('li[hidden]').forEach((li) => li.removeAttribute('hidden'));
+		btn.remove();
+	});
+
+	let timer: number | undefined;
+	input.addEventListener('input', () => {
+		clearTimeout(timer);
+		timer = window.setTimeout(async () => {
+			const q = input.value;
+			const url = new URL(location.href);
+			if (q) url.searchParams.set('q', q);
+			else url.searchParams.delete('q');
+			history.replaceState(null, '', url);
+			await load();
+			render(q);
+		}, 120);
+	});
+	document.querySelector('form.search')!.addEventListener('submit', (e) => e.preventDefault());
+
+	const initial = new URLSearchParams(location.search).get('q') ?? '';
+	if (initial) {
+		input.value = initial;
+		load().then(() => render(initial));
+	}
+</script>
+
+<style>
+	.search input {
+		width: 100%;
+		padding: 0.7rem 0.9rem;
+		font: inherit;
+		font-size: 1rem;
+		color: var(--fg);
+		background: var(--bg);
+		border: 1px solid var(--line);
+		border-radius: 6px;
+		outline: none;
+	}
+	.search input:focus {
+		border-color: var(--accent);
+	}
+	.status {
+		color: var(--muted);
+		font-size: 0.88rem;
+		margin: 0.9rem 0 0.5rem;
+	}
+	#results :global(.doc) {
+		padding: 1.1rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+	#results :global(.doc header) {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1rem;
+	}
+	#results :global(.title) {
+		font-weight: 600;
+		color: var(--fg);
+		text-decoration: none;
+	}
+	#results :global(.title:hover) {
+		color: var(--accent);
+	}
+	#results :global(.count) {
+		flex-shrink: 0;
+		color: var(--muted);
+		font-size: 0.85rem;
+		font-variant-numeric: tabular-nums;
+	}
+	#results :global(.lines) {
+		list-style: none;
+		margin: 0.6rem 0 0;
+		padding: 0;
+	}
+	#results :global(.lines a) {
+		display: block;
+		padding: 0.3rem 0.6rem;
+		border-left: 2px solid var(--line);
+		color: var(--fg);
+		text-decoration: none;
+	}
+	#results :global(.lines a:hover) {
+		border-left-color: var(--accent);
+		background: var(--code-bg);
+	}
+	#results :global(.sec) {
+		display: block;
+		color: var(--muted);
+		font-size: 0.78rem;
+	}
+	#results :global(.lines code) {
+		font-size: 0.86rem;
+		white-space: pre-wrap;
+		word-break: break-word;
+		background: none;
+		padding: 0;
+	}
+	#results :global(mark) {
+		background: color-mix(in srgb, var(--accent) 25%, transparent);
+		color: inherit;
+		border-radius: 2px;
+	}
+	#results :global(.more) {
+		margin-top: 0.4rem;
+		padding: 0;
+		font: inherit;
+		font-size: 0.85rem;
+		color: var(--accent);
+		background: none;
+		border: 0;
+		cursor: pointer;
+	}
+</style>

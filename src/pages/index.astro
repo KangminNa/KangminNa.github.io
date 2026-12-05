@@ -8,6 +8,9 @@ const posts = await getPosts();
 ---
 
 <Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
+	<form class="search" action="/search/" method="get" role="search">
+		<input name="q" type="search" placeholder="글 검색" autocomplete="off" aria-label="글 검색" />
+	</form>
 	{posts.length === 0 ? (
 		<p class="empty">아직 올린 글이 없어요.</p>
 	) : (
@@ -26,6 +29,23 @@ const posts = await getPosts();
 </Base>
 
 <style>
+	.search {
+		margin-bottom: 1.5rem;
+	}
+	.search input {
+		width: 100%;
+		padding: 0.6rem 0.85rem;
+		font: inherit;
+		font-size: 0.95rem;
+		color: var(--fg);
+		background: var(--bg);
+		border: 1px solid var(--line);
+		border-radius: 6px;
+		outline: none;
+	}
+	.search input:focus {
+		border-color: var(--accent);
+	}
 	.empty {
 		color: var(--muted);
 	}
