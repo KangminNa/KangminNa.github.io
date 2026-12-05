@@ -1,4 +1,4 @@
-export const SITE_TITLE = '나강민';
+export const SITE_TITLE = 'Kangmin Na | Backend Developer';
 export const SITE_DESCRIPTION = 'ERP 코어와 사내 프레임워크를 만드는 백엔드 개발자입니다. 서비스 뒤에서 시스템이 안전하게 돌아가는 구조를 고민하고, 직접 만들어 운영해 보며 확인합니다.';
 
 export const LINKS = {
