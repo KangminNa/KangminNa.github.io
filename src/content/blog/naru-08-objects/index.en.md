@@ -5,7 +5,7 @@ pubDate: 2026-10-10T10:00:00+09:00
 tags: [naru, go, architecture]
 ---
 
-In the last post I said I put up service creation, deployment, webhooks, and rollback in Go in a single day. It worked. But when I opened the code to add the next feature (per-service web server settings), I thought: this won't do as it is. So for two days I didn't add a single feature and changed **only the shape of the code**.
+In the [last post](/en/blog/naru-07-go-rewrite/) I said I put up service creation, deployment, webhooks, and rollback in Go in a single day. It worked. But when I opened the code to add the next feature (per-service web server settings), I thought: this won't do as it is. So for two days I didn't add a single feature and changed **only the shape of the code**.
 
 ## What quickly written code looked like
 
@@ -47,25 +47,10 @@ When I took apart the 20 `if`s one by one, there were only five things that actu
 | Where to send requests | container:port | container:port | Folder | Address |
 | Read status | Container state | Container state | Serving if a release exists | Always "forward only" |
 
-So I made each of these five into an interface, and defined a kind as **a bundle of five workers**.
+So I made each of these five into an interface, and defined a kind as **a bundle of five workers**. The code below shows only the bundle and one worker; the other interfaces are in the [repository](https://github.com/KangminNa/Naru).
 
 ```go
-type InputChecker interface {
-	Check(in model.ServiceInput) (model.ServiceInput, error)
-}
-type VersionBuilder interface {
-	Build(ctx, req model.BuildRequest, log DeployLogWriter) (model.Version, error)
-}
-type VersionSwapper interface {
-	Swap(ctx, req model.SwapRequest, v model.Version, log DeployLogWriter) (model.LiveState, error)
-}
-type DestinationFinder interface {
-	Find(s model.Service) model.Destination
-}
-type StatusReader interface {
-	Read(s model.Service, containers model.ContainerStates) model.ServiceStatus
-}
-
+// one kind = a bundle of five workers
 type KindTools struct {
 	Input       InputChecker
 	Builder     VersionBuilder
@@ -74,8 +59,9 @@ type KindTools struct {
 	Status      StatusReader
 }
 
-type KindLookup interface {
-	Find(k model.KindName) (KindTools, bool)
+// every worker is a one-method interface, e.g. the builder:
+type VersionBuilder interface {
+	Build(ctx, req model.BuildRequest, log DeployLogWriter) (model.Version, error)
 }
 ```
 
@@ -133,7 +119,7 @@ After:  whoever saves → "site list changed" event
         web server sync → hears the event → re-renders the whole config → loads it into Caddy
 ```
 
-Now the UI doesn't even know a web server exists. Even if I forget the notify call while building a new screen, the web server follows along by itself. It also fit nicely with the rule from post 6: "the config is re-rendered as a whole every time."
+Now the UI doesn't even know a web server exists. Even if I forget the notify call while building a new screen, the web server follows along by itself. It also fit nicely with the rule from [post 6](/en/blog/naru-06-caddy/): "the config is re-rendered as a whole every time."
 
 ## Decision 4. Values are checked only once, when they're created
 
@@ -152,7 +138,7 @@ On the flip side, there are things I decided not to use.
 
 DI containers, generic repositories, async message queues, inheritance hierarchies. All good tools, but I didn't use them.
 
-For a program that's one server and one process, I judged the cost to outweigh the benefit. Considering how things went wrong in post 3 when I kept stacking patterns, leaving them out was the right call this time.
+For a program that's one server and one process, I judged the cost to outweigh the benefit. Considering how things went wrong in [post 3](/en/blog/naru-03-structure/) when I kept stacking patterns, leaving them out was the right call this time.
 
 ## Names that show what they do
 

@@ -5,7 +5,7 @@ pubDate: 2026-10-08
 tags: [naru, go, ux]
 ---
 
-In the last post I said I'd decided to switch the web server engine to Caddy. That same day, another design doc appeared. Its title was "Shelf v2 — Feature cleanup and UI redesign." What started as just swapping the engine grew into a plan to do three things at once.
+In the [last post](/en/blog/naru-06-caddy/) I said I'd decided to switch the web server engine to Caddy. That same day, another design doc appeared. Its title was "Shelf v2 — Feature cleanup and UI redesign." What started as just swapping the engine grew into a plan to do three things at once.
 
 1. Rewrite the backend in Go.
 2. Switch the web server engine to Caddy.
@@ -31,7 +31,7 @@ This time I decided to start not from "it would be nice if" but from **things th
 
 The rest: the Docker connection dropped while the UI looked perfectly fine, useless system info, no way to check whether a webhook had arrived, and a UI mixing English labels with Korean descriptions.
 
-Looking at the finished table, I was a bit embarrassed. I started post 1 by talking about NPM's annoyances, and what I'd built was bothering people in a similar way.
+Looking at the finished table, I was a bit embarrassed. I started [post 1](/en/blog/naru-01-why/) by talking about NPM's annoyances, and what I'd built was bothering people in a similar way.
 
 ## In the end, there was one root
 
@@ -48,7 +48,7 @@ So in v2 I merged them into one unit. Its name is **service**. A service is "som
 
 Whatever the kind, a service has the same four parts. Where it comes from (source), where it comes in (domain · HTTPS), how it's served (web server settings), and how it's watched (status · logs · alerts). The service is now the only place where domains are set.
 
-Adding a service went from 12 fields to three steps. **What** (kind) → **From where** (repository or image) → **To where** (domain). The port is filled in automatically from the image's `EXPOSE`, and the domain is checked, the moment you type it, for whether it points to this server. Rarely used fields are folded under "Advanced."
+Adding a service went from 12 fields to three steps. What (kind) → From where (repository or image) → To where (domain). The port is filled in automatically from the image's `EXPOSE`, and the domain is checked, the moment you type it, for whether it points to this server. Rarely used fields are folded under "Advanced."
 
 ## Seven rules for building the UI
 
@@ -76,7 +76,7 @@ Here's how I picked the tech.
 | Docker | Engine API directly over the socket | The official SDK pulls in too much |
 | Build | `golang` image inside Docker | No need to install Go on my machine |
 
-You might remember that in post 3 I built my own element builder so I wouldn't forget to escape things. `html/template` does that at the language level. Keeping external libraries to a minimum and getting almost everything from the standard library was a big deal. In the end it's one image with one binary, so it's light to put on a server, too.
+You might remember that in [post 3](/en/blog/naru-03-structure/) I built my own element builder so I wouldn't forget to escape things. `html/template` does that at the language level. Keeping external libraries to a minimum and getting almost everything from the standard library was a big deal. In the end it's one image with one binary, so it's light to put on a server, too.
 
 ## How to take over what's already running
 

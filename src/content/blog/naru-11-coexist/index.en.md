@@ -7,11 +7,11 @@ tags: [naru, docker, buildkit]
 
 When I designed Naru, the server I had in mind was "a server where Naru starts every app." The real server was nothing like that. There were bundles started by other compose projects, containers sitting alone on the default bridge, and Dockerfiles that built fine locally but failed only in Naru.
 
-In post 1 I grumbled that NPM "doesn't know Docker," and now it was my turn. Naru only knew **the containers it had started itself**. Over a month I closed these gaps one by one. One principle ran through all of it. **Don't touch other people's containers.**
+In [post 1](/en/blog/naru-01-why/) I grumbled that NPM "doesn't know Docker," and now it was my turn. Naru only knew **the containers it had started itself**. Over a month I closed these gaps one by one. One principle ran through all of it. **Don't touch other people's containers.**
 
 ## Decision 1. Don't move other containers; the web server goes to them
 
-If you put `containerName:port` in an external connection service, the web server (Caddy) has to be on the same network as that container to reach it. But a container from another compose project lives on that project's own network.
+If you put `containerName:port` in an external connection service, the web server (Caddy), which acts as the reverse proxy, has to be on the same network as that container to reach it. But a container from another compose project lives on that project's own network.
 
 There were two options. Pull the other container onto Naru's network, or have the web server go to that network. The first one means touching someone else's container, so I picked the second.
 

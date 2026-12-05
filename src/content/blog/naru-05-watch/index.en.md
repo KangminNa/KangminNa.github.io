@@ -5,7 +5,7 @@ pubDate: 2026-08-31
 tags: [naru, monitoring, performance]
 ---
 
-One of the things that bugged me about NPM back in post 1 was "I don't know when a container dies." The proxy just returns a 502, and I only found out when someone said "the site won't load."
+One of the things that bugged me about NPM back in [post 1](/en/blog/naru-01-why/) was "I don't know when a container dies." The proxy just returns a 502, and I only found out when someone said "the site won't load."
 
 August 30 and 31 were the two days I filled in these **things you only see once you're running it**. Whether an app died, how busy the server is, what to do if you forget your password. And then how adding all that made the pages slow.
 
@@ -118,4 +118,4 @@ So v2 took "you shouldn't have to log into the server" as a principle and put pa
 
 ## Next post
 
-That wraps up the story of v1, built in Node. The next post is about switching **the web server engine to Caddy**. I'll write about why I let go of the proxy and certificate management I'd worked so hard on since post 2, and handed that job to Caddy instead.
+That wraps up the story of v1, built in Node. The next post is about switching **the web server engine to Caddy**. I'll write about why I let go of the proxy and certificate management I'd worked so hard on since [post 2](/en/blog/naru-02-proxy-https/), and handed that job to Caddy instead.

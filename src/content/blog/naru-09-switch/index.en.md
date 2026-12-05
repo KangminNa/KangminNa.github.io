@@ -104,7 +104,7 @@ SELECT container_port FROM apps
 SELECT coalesce(container_port, port) FROM apps
 ```
 
-**Second, an address with no HTTPS.** Even when "use certificate" was off for an address, v1 served it over HTTPS if there was a certificate covering that name (remember the SNI story from post 2?). v2 looked only at the setting and imported it with HTTPS off.
+**Second, an address with no HTTPS.** Even when "use certificate" was off for an address, v1 served it over HTTPS if there was a certificate covering that name (remember the SNI story from [post 2](/en/blog/naru-02-proxy-https/)?). v2 looked only at the setting and imported it with HTTPS off.
 
 ```go
 // before

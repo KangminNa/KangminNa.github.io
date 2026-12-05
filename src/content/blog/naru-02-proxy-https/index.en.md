@@ -5,7 +5,7 @@ pubDate: 2026-07-29
 tags: [naru, https, reverse-proxy]
 ---
 
-In the last post I said I started out with "let's put deployment, logs, and monitoring on top of NPM." Once I actually got building, though, before putting anything on top I had to catch up with **what NPM already did**. The first thing I ran into was certificates.
+In the [last post](/en/blog/naru-01-why/) I said I started out with "let's put deployment, logs, and monitoring on top of NPM." Once I actually got building, though, before putting anything on top I had to catch up with **what NPM already did**. The first thing I ran into was certificates.
 
 Shelf (today's Naru) in its first week could route requests by domain and get Let's Encrypt certificates. The problem was that that's all it could do. **One certificate per domain**, and **only HTTP-01** for validation. Things I never even thought about when using NPM started failing one by one.
 

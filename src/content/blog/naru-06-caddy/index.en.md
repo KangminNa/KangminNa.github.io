@@ -5,9 +5,9 @@ pubDate: 2026-10-04
 tags: [naru, caddy, reverse-proxy]
 ---
 
-By post 5, I had built v1 and used it on the production server for almost two months. Then, over two days, October 3 and 4, I didn't change a single line of code. I made three commits, and they were **only design docs**. A proposal to switch the web server engine to Caddy, a usability analysis I wrote after actually using Caddy, and one sentence rewriting what Shelf is.
+By [post 5](/en/blog/naru-05-watch/), I had built v1 and used it on the production server for almost two months. Then, over two days, October 3 and 4, I didn't change a single line of code. I made three commits, and they were **only design docs**. A proposal to switch the web server engine to Caddy, a usability analysis I wrote after actually using Caddy, and one sentence rewriting what Shelf is.
 
-The certificate feature I spent three days building in post 2. The proxy I struggled to fix in post 4. This is the story of letting all of that go.
+The certificate feature I spent three days building in [post 2](/en/blog/naru-02-proxy-https/). The proxy I struggled to fix in [post 4](/en/blog/naru-04-self-deploy/). This is the story of letting all of that go.
 
 ## A web server that was only forwarding
 
@@ -77,7 +77,7 @@ But when I tried it assuming long-term use, I could see where it gets stuck.
 - The default image has no DNS provider plugins at all.
 - Caddy doesn't know when containers start and stop.
 
-That last line is exactly what I said about NPM in post 1. **Even a good proxy doesn't know Docker.** So it came together: leave what Caddy does well to Caddy, and let Shelf fill in where it gets stuck.
+That last line is exactly what I said about NPM in [post 1](/en/blog/naru-01-why/). **Even a good proxy doesn't know Docker.** So it came together: leave what Caddy does well to Caddy, and let Shelf fill in where it gets stuck.
 
 ## Advanced settings in Caddyfile
 

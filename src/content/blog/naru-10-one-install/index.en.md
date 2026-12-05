@@ -31,7 +31,7 @@ NARU_INSTALL = docker | host
  deploy · webserver · watch …  ← only see interfaces. Don't know the method
 ```
 
-I also added the rule "only `app` reads environment variables" to the structure tests. Same approach as in post 8. If anyone calls `os.Getenv` in another package, the test breaks.
+I also added the rule "only `app` reads environment variables" to the structure tests. Same approach as in [post 8](/en/blog/naru-08-objects/). If anyone calls `os.Getenv` in another package, the test breaks.
 
 ## Decision 2. The difference is just "where requests go"
 
@@ -124,7 +124,7 @@ Before:  run dev compose → project name naru     → treats production contain
 After:   run dev compose → project name naru-dev → same container names already exist → can't create, stops
 ```
 
-I gave it a separate project name and changed the network to external. Now even if it's run on the server by mistake, it stops instead of overwriting. The data folder and network left over from the incident I deleted one by one, by name, as decided in post 9.
+I gave it a separate project name and changed the network to external. Now even if it's run on the server by mistake, it stops instead of overwriting. The data folder and network left over from the incident I deleted one by one, by name, as decided in [post 9](/en/blog/naru-09-switch/).
 
 With the host install deleted and the development setup separated, there's now only one way to run Naru. `docker compose up` in `deploy/docker`. One way means one less thing to get confused about.
 

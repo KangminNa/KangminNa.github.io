@@ -5,7 +5,7 @@ pubDate: 2026-11-27T18:00:00+09:00
 tags: [naru, design, css, html]
 ---
 
-The day I finished the Compose work from the last post, I also worked on the UI. I built a screen showing every container on this server, made the other screens match it, and finally settled on a design of Naru's own. This is the last post in the series.
+The day I finished the Compose work from the [last post](/en/blog/naru-13-compose-data/), I also worked on the UI. I built a screen showing every container on this server, made the other screens match it, and finally settled on a design of Naru's own. This is the last post in the series.
 
 There's one premise to lay down first. Naru's admin UI has **no JavaScript.** The server renders HTML, and everything works through forms and links only. The CSP in the response headers is locked to `default-src 'self'`. Most of the decisions in this post came from that premise.
 
@@ -190,7 +190,7 @@ if strings.Contains(string(body), "style=") {
 }
 ```
 
-During a big UI change like this one, the test earned its keep. Every time I wanted to drop in a quick `style=` and move on, it stopped me, and thanks to that every bit of styling ended up in classes. The "tests keep the rules" idea from post 8 worked for the UI too.
+During a big UI change like this one, the test earned its keep. Every time I wanted to drop in a quick `style=` and move on, it stopped me, and thanks to that every bit of styling ended up in classes. The "tests keep the rules" idea from [post 8](/en/blog/naru-08-objects/) worked for the UI too.
 
 ## Decision 8. Serving the font myself
 

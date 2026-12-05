@@ -5,7 +5,7 @@ pubDate: 2026-11-25
 tags: [naru, monitoring, logging, docker]
 ---
 
-Once deployments were stable, the next question was "Is the server okay right now?" The watcher I built in post 5 told me when an app died, but there were questions it couldn't answer on its own.
+Once deployments were stable, the next question was "Is the server okay right now?" The watcher I built in [post 5](/en/blog/naru-05-watch/) told me when an app died, but there were questions it couldn't answer on its own.
 
 - How far are the logs piling up?
 - What errors were happening before yesterday's deploy?
@@ -144,7 +144,7 @@ type AuditLog interface {
 
 It keeps what Naru saw (stops, deploy success and failure, disk, resources, restarts) and what admins did (login success and failure, creating, configuring, deploying, rolling back, and removing services) for 90 days.
 
-Admin actions are recorded in **one place** in the UI code, and **only when** a request that changes something **succeeds**. If you put logging code in every screen, someday you'll miss one. And it records **only what was done**, not the values that were changed (like environment variables). The log must not become a path for secrets to leak.
+Admin actions are recorded in one place in the UI code, and only when a request that changes something succeeds. If you put logging code in every screen, someday you'll miss one. And it records **only what was done**, not the values that were changed (like environment variables). The log must not become a path for secrets to leak.
 
 ## Checking
 

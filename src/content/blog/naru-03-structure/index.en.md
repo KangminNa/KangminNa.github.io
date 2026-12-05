@@ -31,7 +31,7 @@ It reads in order without any comments. I also split the proxy's long request ha
 
 ## Giving patterns names
 
-Next up was the certificate code. After piling certificate features in during the last post, a single `SslManager` had grown to 286 lines. ACME, self-signed, manual upload, renewal, and Cloudflare API calls were all in one class.
+Next up was the certificate code. After piling certificate features in during the [last post](/en/blog/naru-02-proxy-https/), a single `SslManager` had grown to 286 lines. ACME, self-signed, manual upload, renewal, and Cloudflare API calls were all in one class.
 
 I split it up by what each part does.
 
@@ -86,7 +86,7 @@ Which error maps to which status code is decided in just one place. The proxy co
 
 ## Making tests break when docs and code drift apart
 
-That same day, connection problems blew up on the production server a few times. I'll go into detail in the next post, but after fixing them I left this diagnosis in a commit.
+That same day, connection problems blew up on the production server a few times. I'll go into detail in the [next post](/en/blog/naru-04-self-deploy/), but after fixing them I left this diagnosis in a commit.
 
 > the recent production failures (...) were all gaps in undefined responsibility rather than coding mistakes.
 
@@ -130,4 +130,4 @@ To sum up: where the language or tools could do the job (like escaping), I let g
 
 ## Next post
 
-The problems I mentioned as "blowing up on the production server the same day" are the topic of the next post: **a tool that deploys itself**. Having Shelf redeploy itself via a webhook, letting the proxy reach apps over a shared Docker network, and attaching already-running app containers to that network on startup. It was also the day I first tackled head-on the "just one network bridge" problem I grumbled about in post 1.
+The problems I mentioned as "blowing up on the production server the same day" are the topic of the next post: **a tool that deploys itself**. Having Shelf redeploy itself via a webhook, letting the proxy reach apps over a shared Docker network, and attaching already-running app containers to that network on startup. It was also the day I first tackled head-on the "just one network bridge" problem I grumbled about in [post 1](/en/blog/naru-01-why/).

@@ -5,7 +5,7 @@ pubDate: 2026-11-27T10:00:00+09:00
 tags: [naru, docker-compose, sqlite, docker]
 ---
 
-At the end of the last post I said the root of the build target problem was **a repository where several apps run together**. Repositories like that usually start the web app, API, workers, and DB together from one compose file. This post is about how Naru came to deploy whole compose files. It's also about a bug I found two days after building it, where data quietly disappeared.
+At the end of the [last post](/en/blog/naru-12-logs-monitoring/) I said the root of the build target problem was **a repository where several apps run together**. Repositories like that usually start the web app, API, workers, and DB together from one compose file. This post is about how Naru came to deploy whole compose files. It's also about a bug I found two days after building it, where data quietly disappeared.
 
 ## Repositories where you can't just pick one app
 
@@ -45,7 +45,7 @@ push
 
 Rollback fetches that commit again, builds it, and runs `up`. Removing the service runs `Down`, but keeps the volumes.
 
-The per-kind bundle of five handlers (`KindTools`) I made in post 8 came in handy here too. Compose went in as one more kind, and since it has several containers, it only needed one more thing for stopping, starting, and removing.
+The per-kind bundle of five handlers (`KindTools`) I made in [post 8](/en/blog/naru-08-objects/) came in handy here too. Compose went in as one more kind, and since it has several containers, it only needed one more thing for stopping, starting, and removing.
 
 ```go
 // Stops, starts, and removes a service that runs as several containers, as a whole.
@@ -126,7 +126,7 @@ rows, _ := tx.Query(`PRAGMA foreign_key_check`)
 if rows.Next() { tx.Rollback() }
 ```
 
-Service IDs are carried over as they are too. As I said in post 9, the webhook URL is that ID.
+Service IDs are carried over as they are too. As I said in [post 9](/en/blog/naru-09-switch/), the webhook URL is that ID.
 
 ## Checking: a repository with five services
 

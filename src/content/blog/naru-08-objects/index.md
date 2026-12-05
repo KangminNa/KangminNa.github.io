@@ -5,7 +5,7 @@ pubDate: 2026-10-10T10:00:00+09:00
 tags: [naru, go, architecture]
 ---
 
-지난 글에서 하루 만에 Go로 서비스 추가, 배포, 웹훅, 되돌리기까지 올렸다고 했죠. 돌아가긴 했습니다. 그런데 다음 기능(서비스마다 웹서버 설정 넣기)을 붙이려고 코드를 열어 보니, 이대로는 안 되겠다 싶었습니다. 그래서 기능을 하나도 늘리지 않고 이틀 동안 **코드 모양만** 바꿨습니다.
+[지난 글](/blog/naru-07-go-rewrite/)에서 하루 만에 Go로 서비스 추가, 배포, 웹훅, 되돌리기까지 올렸다고 했죠. 돌아가긴 했습니다. 그런데 다음 기능(서비스마다 웹서버 설정 넣기)을 붙이려고 코드를 열어 보니, 이대로는 안 되겠다 싶었습니다. 그래서 기능을 하나도 늘리지 않고 이틀 동안 **코드 모양만** 바꿨습니다.
 
 ## 빨리 만든 코드는 이렇게 생겼다
 
@@ -47,25 +47,10 @@ deploy(service):
 | 요청 보낼 곳 | 컨테이너:포트 | 컨테이너:포트 | 폴더 | 주소 |
 | 상태 읽기 | 컨테이너 상태 | 컨테이너 상태 | 배포본이 있으면 서빙 중 | 항상 "연결만 함" |
 
-그래서 이 다섯 가지를 각각 인터페이스로 만들고, 종류 하나를 **다섯 담당자의 묶음**으로 정의했습니다.
+그래서 이 다섯 가지를 각각 인터페이스로 만들고 종류 하나를 **다섯 담당자의 묶음**으로 정의했습니다. 아래 코드는 묶음과 담당자 하나만 옮겼고, 나머지 인터페이스는 [저장소](https://github.com/KangminNa/Naru)에 있습니다.
 
 ```go
-type InputChecker interface {
-	Check(in model.ServiceInput) (model.ServiceInput, error)
-}
-type VersionBuilder interface {
-	Build(ctx, req model.BuildRequest, log DeployLogWriter) (model.Version, error)
-}
-type VersionSwapper interface {
-	Swap(ctx, req model.SwapRequest, v model.Version, log DeployLogWriter) (model.LiveState, error)
-}
-type DestinationFinder interface {
-	Find(s model.Service) model.Destination
-}
-type StatusReader interface {
-	Read(s model.Service, containers model.ContainerStates) model.ServiceStatus
-}
-
+// 종류 하나 = 다섯 담당자의 묶음
 type KindTools struct {
 	Input       InputChecker
 	Builder     VersionBuilder
@@ -74,8 +59,9 @@ type KindTools struct {
 	Status      StatusReader
 }
 
-type KindLookup interface {
-	Find(k model.KindName) (KindTools, bool)
+// 담당자는 모두 메서드 하나짜리 인터페이스다. 예를 들면 빌드 담당:
+type VersionBuilder interface {
+	Build(ctx, req model.BuildRequest, log DeployLogWriter) (model.Version, error)
 }
 ```
 
@@ -92,7 +78,7 @@ deploy(service):
     unlock(service)
 ```
 
-배포 코드는 이제 "새 버전 만들고 → 바꿔 끼우고 → 기록한다"만 압니다. 그게 clone인지 pull인지는 모릅니다. 종류가 하나 늘어도 묶음 하나만 새로 만들면 되고, 배포 코드는 손댈 필요가 없습니다.
+배포 코드는 이제 "새 버전 만들고 → 바꿔 끼우고 → 기록한다"만 압니다. 그게 clone인지 pull인지는 모릅니다. 종류가 하나 늘어도 묶음 하나만 새로 만들면 되고 배포 코드는 손댈 필요가 없습니다.
 
 무중단 교체(새 컨테이너 띄우고 → 응답 확인 → 옛 것 내리기)도 한 곳에만 있습니다. 저장소 종류와 이미지 종류가 같은 `VersionSwapper` 구현을 같이 씁니다.
 
@@ -133,7 +119,7 @@ type ServiceEditor interface {
      웹서버 맞추기 → 이벤트를 듣고 → 전체 설정 다시 그림 → Caddy에 넣음
 ```
 
-이제 화면은 웹서버가 있는지도 모릅니다. 새 화면을 만들다 알림 호출을 깜빡해도, 웹서버는 알아서 따라옵니다. 6번 글에서 정한 "설정은 매번 통째로 다시 그린다"와도 잘 맞았습니다.
+이제 화면은 웹서버가 있는지도 모릅니다. 새 화면을 만들다 알림 호출을 깜빡해도, 웹서버는 알아서 따라옵니다. [6번 글](/blog/naru-06-caddy/)에서 정한 "설정은 매번 통째로 다시 그린다"와도 잘 맞았습니다.
 
 ## 결정 4. 값은 만들 때 한 번만 검사한다
 
@@ -144,7 +130,7 @@ type ServiceEditor interface {
 "exa mple"      ── ParseDomainName ──▶  error
 ```
 
-저장, 배포, 웹서버 코드는 `string`이 아니라 `DomainName`을 받습니다. 그래서 "이거 올바른 도메인인가?"를 다시 검사할 필요가 없습니다. 타입이 이미 보증하니까요. 예전엔 포트 칸에 숫자가 아닌 걸 넣으면 조용히 0이 됐는데, 이제는 들어오는 순간 "포트는 1~65535"라고 막힙니다.
+저장, 배포, 웹서버 코드는 `string`이 아니라 `DomainName`을 받습니다. 그래서 "이거 올바른 도메인인가?"를 다시 검사할 필요가 없습니다. 타입이 이미 보증하니까요. 예전엔 포트 칸에 숫자가 아닌 걸 넣으면 조용히 0이 됐는데 이제는 들어오는 순간 "포트는 1~65535"라고 막힙니다.
 
 ## 쓰지 않기로 한 것
 
@@ -152,7 +138,7 @@ type ServiceEditor interface {
 
 DI 컨테이너, 제네릭 Repository, 비동기 메시지 큐, 상속 계층. 다 좋은 도구지만 쓰지 않았습니다.
 
-서버 한 대, 프로세스 하나짜리 프로그램에서는 이득보다 비용이 크다고 봤습니다. 3번 글에서 패턴을 쌓다가 탈이 났던 걸 생각하면, 이번엔 빼는 쪽이 맞았습니다.
+서버 한 대, 프로세스 하나짜리 프로그램에서는 이득보다 비용이 크다고 봤습니다. [3번 글](/blog/naru-03-structure/)에서 패턴을 쌓다가 탈이 났던 걸 생각하면 이번엔 빼는 쪽이 맞았습니다.
 
 ## 이름에서 하는 일이 보이게
 
@@ -184,7 +170,7 @@ if !strings.Contains(text, "`"+ts.Name.Name+"`") {
 }
 ```
 
-재밌는 일도 하나 있었습니다. 설계 문서에서 다섯 담당자 묶음을 처음엔 `KindHandlers`라고 불렀는데, 코드로 옮기다 보니 `Handler`는 제가 금지한 말이었습니다. 테스트에 걸렸죠. 그래서 `KindTools`가 됐습니다. 만든 사람도 봐주지 않는 게 테스트의 좋은 점입니다.
+재밌는 일도 하나 있었습니다. 설계 문서에서 다섯 담당자 묶음을 처음엔 `KindHandlers`라고 불렀는데 코드로 옮기다 보니 `Handler`는 제가 금지한 말이었습니다. 테스트에 걸렸죠. 그래서 `KindTools`가 됐습니다. 만든 사람도 봐주지 않는 게 테스트의 좋은 점입니다.
 
 ## 코드보다 시그니처가 먼저
 
@@ -215,4 +201,4 @@ if !strings.Contains(text, "`"+ts.Name.Name+"`") {
 
 ## 다음 글
 
-다음 글은 **실서버 전환**입니다. v1이 실제로 돌고 있는 서버를 v2로 바꾸기 전에, 가짜 실서버를 만들어 리허설하고, v2를 옆에 그림자로 먼저 띄워 본 이야기예요. 실제로 바꿔 끼운 날 사이트가 몇 초 멈췄는지도 적어 보겠습니다.
+다음 글은 **실서버 전환**입니다. v1이 실제로 돌고 있는 서버를 v2로 바꾸기 전에, 가짜 실서버를 만들어 리허설하고 v2를 옆에 그림자로 먼저 띄워 본 이야기예요. 실제로 바꿔 끼운 날 사이트가 몇 초 멈췄는지도 적어 보겠습니다.

@@ -7,7 +7,7 @@ tags: [naru, docker, ci-cd]
 
 Shelf redeploys apps with a single push. But funnily enough, when I changed **Shelf itself**, I still had to log into the server and type `git pull` and `docker compose up --build` by hand. It deployed everyone else's stuff automatically while its own deploys were manual.
 
-August 17 was the day I set out to fix that. And while getting it onto the production server, it was also the day I ran head-on into the **network problem** I grumbled about in post 1.
+August 17 was the day I set out to fix that. And while getting it onto the production server, it was also the day I ran head-on into the **network problem** I grumbled about in [post 1](/en/blog/naru-01-why/).
 
 ## You can't swap out the boat you're standing in
 
@@ -90,7 +90,7 @@ It was one of those days where fixing one thing turns up another. I fixed four m
 
 **The Host header was being overwritten.** The proxy was rewriting the `Host` header to the upstream address, and Portainer, which compares Origin and Host, answered every API call with `origin invalid`. I changed it to pass the original domain through as-is, like nginx does by default.
 
-That evening I wrote in the HISTORY doc that these failures were "gaps from **undefined responsibility**, not coding mistakes." This was the day that led to making the docs and tests in post 3. I also added one line to my verification principles.
+That evening I wrote in the HISTORY doc that these failures were "gaps from **undefined responsibility**, not coding mistakes." This was the day that led to making the docs and tests in [post 3](/en/blog/naru-03-structure/). I also added one line to my verification principles.
 
 > First check that the image is actually the new code. If the rebuild fails silently, the old code keeps running no matter what you fix.
 
