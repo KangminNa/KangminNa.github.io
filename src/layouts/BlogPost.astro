@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import Comments from '../components/Comments.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Base from './Base.astro';
 
@@ -32,6 +33,7 @@ const { title, description, pubDate, updatedDate, tags } = Astro.props;
 			<slot />
 		</div>
 	</article>
+	<Comments />
 	<p class="back"><a href="/">← 글 목록</a></p>
 </Base>
 
