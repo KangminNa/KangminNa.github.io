@@ -10,7 +10,7 @@ Astro로 만든 블로그. `main`에 push하면 GitHub Actions가 빌드해서 P
 npm run new -- "글 제목" 주소
 ```
 
-`src/content/blog/주소/index.md`가 생깁니다. 다 쓰면 `draft: true`를 지우고 push하면 `/blog/주소/`로 올라갑니다.
+`src/content/blog/주소/index.md`가 생깁니다. 문체와 구성 규칙은 [WRITING.md](WRITING.md)에 있고, `npm run check:writing`으로 검사합니다. 영어판은 같은 폴더에 `index.en.md`로 둡니다. 다 쓰면 `draft: true`를 지우고 push하면 `/blog/주소/`로 올라갑니다.
 
 - 이미지는 같은 폴더에 넣고 `![설명](./그림.png)`로 씁니다. 빌드할 때 자동으로 최적화돼요.
 - `tags: [caddy, infra]`처럼 태그를 달면 `/tags/caddy/` 페이지가 생깁니다.
