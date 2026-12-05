@@ -1,0 +1,55 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from '../components/FormattedDate.astro';
+import Base from './Base.astro';
+
+type Props = CollectionEntry<'blog'>['data'];
+
+const { title, description, pubDate, updatedDate, tags } = Astro.props;
+---
+
+<Base title={title} description={description ?? title}>
+	<article>
+		<header class="post-head">
+			<h1>{title}</h1>
+			<p class="meta">
+				<FormattedDate date={pubDate} />
+				{updatedDate && (
+					<span>
+						{' · 수정 '}
+						<FormattedDate date={updatedDate} />
+					</span>
+				)}
+				{tags.length > 0 && <span>{' · '}{tags.join(', ')}</span>}
+			</p>
+		</header>
+		<div class="prose">
+			<slot />
+		</div>
+	</article>
+	<p class="back"><a href="/">← 글 목록</a></p>
+</Base>
+
+<style>
+	.post-head {
+		margin-bottom: 2.5rem;
+	}
+	h1 {
+		font-size: 1.75rem;
+		line-height: 1.35;
+		margin: 0 0 0.5rem;
+		letter-spacing: -0.02em;
+	}
+	.meta {
+		margin: 0;
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+	.back {
+		margin-top: 4rem;
+	}
+	.back a {
+		color: var(--muted);
+		text-decoration: none;
+	}
+</style>

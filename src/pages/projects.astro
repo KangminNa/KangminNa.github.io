@@ -1,0 +1,55 @@
+---
+import { PROJECTS, SITE_TITLE } from '../consts';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="프로젝트" description={`${SITE_TITLE}이 만든 프로젝트`}>
+	<ul class="projects">
+		{PROJECTS.map((p) => (
+			<li>
+				<a href={p.href} target="_blank" rel="noopener">
+					<span class="name">{p.name}</span>
+					<span class="lang">{p.lang}</span>
+				</a>
+				<p>{p.desc}</p>
+			</li>
+		))}
+	</ul>
+</Base>
+
+<style>
+	.projects {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.projects li {
+		padding: 1.1rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+	.projects li:first-child {
+		border-top: 1px solid var(--line);
+	}
+	.projects a {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		color: var(--fg);
+		text-decoration: none;
+	}
+	.projects a:hover .name {
+		color: var(--accent);
+	}
+	.name {
+		font-weight: 600;
+	}
+	.lang {
+		color: var(--muted);
+		font-size: 0.85rem;
+	}
+	.projects p {
+		margin: 0.35rem 0 0;
+		color: var(--muted);
+		font-size: 0.92rem;
+	}
+</style>

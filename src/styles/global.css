@@ -1,0 +1,122 @@
+:root {
+	--fg: #1a1a1a;
+	--muted: #6b6b6b;
+	--line: #ececec;
+	--accent: #2f5bd3;
+	--bg: #ffffff;
+	--code-bg: #f6f6f4;
+	color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--fg: #e8e8e6;
+		--muted: #9a9a96;
+		--line: #2a2a2a;
+		--accent: #8aa8ff;
+		--bg: #141414;
+		--code-bg: #1d1d1d;
+	}
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--fg);
+	font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+		'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+	font-size: 17px;
+	line-height: 1.75;
+	word-break: keep-all;
+	overflow-wrap: break-word;
+	-webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+	max-width: 680px;
+	margin: 0 auto;
+	padding: 0 1.25rem;
+}
+
+a {
+	color: var(--accent);
+}
+
+/* 본문 */
+.prose h2 {
+	font-size: 1.3rem;
+	margin: 2.75rem 0 0.75rem;
+	letter-spacing: -0.01em;
+}
+.prose h3 {
+	font-size: 1.1rem;
+	margin: 2rem 0 0.5rem;
+}
+.prose p,
+.prose ul,
+.prose ol {
+	margin: 0 0 1.25rem;
+}
+.prose img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 6px;
+}
+.prose blockquote {
+	margin: 0 0 1.25rem;
+	padding: 0 1rem;
+	border-left: 3px solid var(--line);
+	color: var(--muted);
+}
+.prose hr {
+	border: none;
+	border-top: 1px solid var(--line);
+	margin: 2.5rem 0;
+}
+.prose table {
+	width: 100%;
+	border-collapse: collapse;
+	margin: 0 0 1.25rem;
+	font-size: 0.92rem;
+}
+.prose th,
+.prose td {
+	padding: 0.5rem 0.6rem;
+	border-bottom: 1px solid var(--line);
+	text-align: left;
+}
+
+code {
+	font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 0.86em;
+}
+:not(pre) > code {
+	padding: 0.15em 0.35em;
+	background: var(--code-bg);
+	border-radius: 4px;
+}
+pre {
+	padding: 1rem 1.1rem;
+	border-radius: 6px;
+	overflow-x: auto;
+	line-height: 1.55;
+	margin: 0 0 1.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+	.astro-code,
+	.astro-code span {
+		color: var(--shiki-dark) !important;
+		background-color: var(--shiki-dark-bg) !important;
+	}
+}
+
+@media (max-width: 560px) {
+	body {
+		font-size: 16px;
+	}
+}

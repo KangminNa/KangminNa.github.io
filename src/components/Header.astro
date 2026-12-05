@@ -1,0 +1,52 @@
+---
+import { LINKS, SITE_TITLE } from '../consts';
+
+const path = Astro.url.pathname;
+const nav = [
+	{ href: '/', label: '글' },
+	{ href: '/projects/', label: '프로젝트' },
+];
+const isActive = (href: string) =>
+	href === '/' ? path === '/' || path.startsWith('/blog') : path.startsWith(href);
+---
+
+<header>
+	<a class="name" href="/">{SITE_TITLE}</a>
+	<nav>
+		{nav.map((item) => (
+			<a href={item.href} class:list={{ active: isActive(item.href) }}>
+				{item.label}
+			</a>
+		))}
+		<a href={LINKS.github} target="_blank" rel="noopener">GitHub</a>
+	</nav>
+</header>
+
+<style>
+	header {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 2.5rem 0 3rem;
+	}
+	.name {
+		font-weight: 700;
+		font-size: 1.05rem;
+		color: var(--fg);
+		text-decoration: none;
+	}
+	nav {
+		display: flex;
+		gap: 1.25rem;
+		font-size: 0.95rem;
+	}
+	nav a {
+		color: var(--muted);
+		text-decoration: none;
+	}
+	nav a:hover,
+	nav a.active {
+		color: var(--fg);
+	}
+</style>
