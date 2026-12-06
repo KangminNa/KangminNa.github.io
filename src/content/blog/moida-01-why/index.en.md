@@ -6,143 +6,107 @@ tags: [moida, claude, ai-agent]
 draft: false
 ---
 
-If you're a developer, I think you've wondered at least once what to do about a dev blog.
-If not... well, I always have. A dev blog: how do I keep one going?
+If you're a developer, I think you've wondered at least once what to do about a dev blog. I always have.
 
-These days most of my development happens inside conversations with Claude Code or Codex. How I solved a problem, the traces of thinking through a design, the trial and error where I was wrong several times: it's all left in those sessions. But the sessions are scattered across computers, and once I close one I never open it again. Whenever I tried to turn one into a post, I had to sort everything out from scratch.
+These days most of my development happens inside conversations with Claude Code or Codex. But those sessions are scattered across computers, and once I close one I never open it again. **Collect the sessions I worked through with AI, and use them as material for blog posts.** That's the project I started: **Moida**.
 
-So I thought: what if I gathered all my sessions with AI in one place and used them as material for blog posts?
-
-The project that started that way is **Moida**.
-
-But Moida today is not a blog project. This series is a record of two months in which I set out to build a blog and ended up building something else. This first post is the whole arc.
+And today, Moida is not a blog project. This first post covers the five forks in the road between then and now, and what I chose and dropped at each one.
 
 ![The path Moida has taken](./timeline.png)
 
-## The first picture: Cairn
+## 1. Where to store the sessions?
 
-Before writing any code, at the end of September, the first mockup I drew with Claude was called **Loam**. The screen even says "working title." Even then the picture was the same: sessions pile up into a graph, and you pull the topics you like out into posts.
+The first mockup's working name was Loam. At the first commit on October 5 it became **Cairn**, the pile of stones hikers stack along a trail. One session, one stone.
 
 ![September 27 mockup: Loam](./mock-0927-loam.png)
 
-At the first commit on October 5, 2026, the name was **Cairn**. A cairn is the stack of stones people build on mountain trails, each adding one. I picked it to mean that each session is a stone, and the stacked cairn guides the next piece of work.
+**The question:** blog posts are md files, so why not keep sessions as md in a git repository too?
 
-The first README described what Cairn does in four lines.
+**The answer I chose:** Postgres is the source of truth; git is only for backup.
 
-| | |
+| Option | Verdict |
 |---|---|
-| Gather | Upload AI sessions from several computers to my server with a single skill call |
-| Grow | My AI tools organize sessions by topic, link them, and grow them into a graph |
-| Reuse | AI tools on other computers find past sessions over MCP and refer to them while working |
-| Publish | Write easy-to-read blog posts from sessions, photos, and reference material |
+| md + git as source | Every write needs a commit and a push, sessions arriving at the same time conflict, and filtering out private ones is hard |
+| **Postgres as source** | md is produced as an export |
 
-For sessions, you call a single skill (`cairn-save`) in Claude Code, the AI turns the session into a note, and uploads it to my server over MCP. The server stores it in Postgres, and the blog writes posts on top of that.
+The interface is two MCP tools. The AI tool turns a session into a note, gets it checked with `check_session`, and after a person confirms it, uploads it with `save_session`. The version tables for sessions and posts have triggers that block UPDATE and DELETE. "Never throw away what came in" is enforced by the database, not by code review.
 
-Many of the mockups from this period put the name straight onto the screen. On October 8 I tried a 3D screen that stacks each session as a stone and each topic as a cairn, and on October 14 I drew that pile of stones as the blog's front page.
+The screens started out as a 3D pile of stones, following the name. It was too heavy to look at for long, so I cut it down to a graph of dots and lines.
 
 ![October 8 mockup: a 3D screen stacking sessions as stones](./mock-1008-night.png)
 
-![October 14 mockup: the blog front page, "a pile of stones"](./mock-1014-blog.png)
-
-The 3D cairns were fun to look at but heavy to use for long. At the end of October I settled on a calm graph that shows posts, wiki pages, and sessions as just dots and lines.
+![October 14 mockup: the blog front page](./mock-1014-blog.png)
 
 ![October 31 mockup: graph of posts, wiki, and sessions](./mock-1031-graph.png)
 
-A few things I decided then are still the same today.
+## 2. Who does the organizing?
 
-- **Postgres is the source of truth.** I considered making md files or git the source, but every write needed a commit and a push, which was slow. Git is used only for backups.
-- **Information that comes in is never thrown away.** Sessions and posts only stack up new versions each time they're edited, and DB triggers block editing or deleting them.
-- **Private by default.** Sessions mix in work for my company and secret values. Sensitive information is removed before upload, and the server decides what gets published.
+**The question:** organizing sessions and drafting posts has to be done by AI. Should that AI run inside the server?
 
-## To write posts, someone had to do the work
+**The answer I chose:** no AI in the server itself. A **runner** borrows work from the server, runs it with subscription CLIs (Claude Code, Codex), and hands back only the result. Publishing, sending, and deleting can't be done by the AI directly; it can only file an **approval request**.
 
-Gathering sessions was quick. The problem was "organize them and write posts." Who organizes them? The AI has to. Then where does the AI run?
+I dropped the option of calling an LLM API straight from the server. It costs money on top of the subscription, and the AI would run with the server's permissions. The queue SQL and the shape of the MCP tools are in the next post.
 
-Calling an LLM API directly inside the server looked easiest, but I decided not to. Instead I added a separate program called the **runner**. The runner borrows jobs from the server, runs Claude Code or Codex CLI logged in with my subscription to do the work, and just returns the result. There's no AI in the server itself.
+On November 1, stages 1 to 6 (tasks, approvals, runners, blog automation, wiki graph) were merged on top of this structure. That day had 77 commits.
 
-I split it this way for three reasons. Even when my computer is off, a runner on the server side does the work; even if the AI misbehaves, the blog and data are fine; and the server install gets lighter. On top of that, the AI can't publish or delete posts directly. Those only run after a human **approves** them.
+## 3. What to hand off, and who to talk to?
 
-On November 1, stages 1 through 6 were merged on this structure: jobs and approvals, local and server runners, blog automation that goes from session to draft to publication, and organizing sessions into a wiki shown as a graph. That day alone had 77 commits.
+Once there was a runner, there was no reason to have it write only blog posts. A server-side browser, sandboxed code work, document outputs, and schedules followed. On November 14 I rewrote the direction.
 
-![Commits per day](./commits.png)
+> Work that's handed off is done by the server's AI; people state the goal and only approve.
 
-## But once I could make AI do work
+**The question:** should a person deal with several agents directly, or talk to just one?
 
-Once there was a runner, there was no reason to stop at blog posts. I had it work on sites with a browser on the server, fix code in a sandbox and open PRs, produce things like slide decks and documents, and start work on its own at set times.
+**The answer I chose:** a person talks to one **lead**. The lead splits up the work and gathers the results as cards. The person approves only what they pick from the cards.
 
-On November 14 I rewrote the direction entirely. The name was "Sub Me."
+![November 14 mockup: a conversation with the lead](./mock-1114-chat.png)
 
-> My sessions and my work on the web gather in one place, an AI team on the server does the work I hand off, and the human only states the goal and approves.
+The "team lead / team member" roles in that mockup were removed a week later. Today there is one lead and a set of workers that are identical except for their roles. Why I removed them deserves its own post.
 
-From then on the center of Moida wasn't the blog but **a console where you hand off work through conversation and approve the results**. You talk to one lead agent, and the lead divides the work among other agents and brings the results back.
+## 4. Should the blog grow into apps?
 
-![November 14 mockup: a conversation with the lead. It divides up work, and you pick and approve results](./mock-1114-chat.png)
+**The question:** I wanted a dev blog, a travel blog, and a magazine as separate things. Add features to one blog, or make the blog one of several apps?
 
-The "team lead · team members" and "sign-off" in the mockup are words that no longer exist. I removed the team a week later and changed the wording on screen to "approve." I'll write about that separately too.
-
-## The blog became one of the apps
-
-On November 18 I turned the single blog into **multiple apps inside a store**. There could be several apps, like a dev blog, a travel blog, a magazine, and each app has its own screen code. After that, each app got its own domain, members and community, app data, and even server code for the app (app functions). This was the period with the most commits. November 28 alone had 93.
-
-I changed the name then too. On November 26, from Cairn to **Moida**. It means scattered things come together. Sessions, work, people: I felt it was heading toward gathering.
+**The answer I chose (November 18):** the blog is one of the apps. Each app has its own screen code and domain, while Moida provides members, data, and server code (app functions). On November 26 I also renamed Cairn to **Moida** (Korean for "to gather").
 
 ![November 26 mockup: the Moida intro screen](./mock-1126-moida.png)
 
-In the intro screen I made with the new name, the blog appears as one of "our apps."
+This was the period with the most commits: 93 on November 28 alone.
 
-## And then I deleted it
+## 5. And then I deleted it
 
-On December 5 I deleted the apps, community, and app functions I'd spent over two weeks building, all of it. What I said at the time was one line.
+On December 5, I deleted the apps, community, and app functions I'd spent more than two weeks building, all at once. What I said at the time was one line.
 
 > Let's drop hosting from Moida.
 
-Hosting other people's apps for them wasn't what Moida set out to do. Why I made that call, and what held up while I was deleting it, I'll cover in a separate post.
+**The question:** is hosting other people's apps Moida's job?
 
-## Moida today
+**The answer I chose:** no. Moida goes as far as gathering, handing off, and getting approval.
 
-Right now Moida is building two things.
+Today Moida is building **search and newsletters** (gathering what people ask into cards, then into documents and subscription mail) and a **workshop** (a place to invite people and make writing and designs together with agents). The dev blog I originally meant to build is this blog. It lives outside Moida.
 
-- **Search and newsletters.** When someone asks something, it gathers material into cards to answer, and when the same questions pile up they become documents and subscription emails. The AI proposes search rules, and the server filters them by the numbers before accepting them.
-- **Workspaces.** You invite people into a piece of work, and those people and agents write and design together. For the design editor I plugged in the open-source Penpot. Agents remember the decisions and the rejected options for each piece of work, so they don't ask everything again from the start on the next task.
+## What didn't change
 
-The blog? The dev blog I originally wanted to write is this blog, right here. It lives outside Moida.
-
-## What didn't change in two months
-
-What I was building changed about three times, but the principles written at the top of the repository are almost the same.
+What I was building changed three times, but the principles stayed the same.
 
 1. Postgres is the source of truth.
-2. Information that comes in is never thrown away.
-3. What a human decided comes first. AI doesn't overwrite what a human fixed; it leaves a suggestion.
+2. Never throw away what came in.
+3. What people decide comes first. AI doesn't overwrite it; it leaves a proposal.
 4. Private by default.
-5. There's no AI in the server itself.
-6. Risky actions (publishing, sending, deleting) run only after approval.
-7. Passwords and payment methods never go through the AI.
+5. No AI in the server itself.
+6. Publishing, sending, and deleting run only after approval.
+7. Passwords and payment details never go through AI.
 
-It was this skeleton that kept everything else running fine even after I deleted the apps and community wholesale. Most of this series will probably be about what shape these principles took in actual code.
+The rest kept running when I deleted the apps wholesale thanks to module boundaries. One module is one Postgres schema, and there are no foreign keys between modules.
 
 ## With Claude
 
-I built almost all of this project with Claude. Of 978 commits, 900 are recorded as co-written with Claude.
+Of 978 commits, 900 are recorded as co-written with Claude. The order was always the same. Claude shows the interface first (tables, API shape, error cases, the alternatives not chosen), and code gets written only after I approve. Whatever we decide goes into the decision log.
 
-That doesn't mean I said "build it" and waited. Before building a feature, Claude first shows me the interface (tables, API shape, error cases, alternatives it didn't pick), and it writes code only after I approve. What we decide goes into a decision log along with the reasons. That log is now over 200 lines. I'm writing most of this series by rereading it.
+![Commits per day](./commits.png)
 
-Some things went well, and some became problems. For example, the instructions file Claude reads at the start every time grew to 29KB, and it still contains sentences saying features I already deleted are "done." I'll write about that separately too.
-
-## What this series will cover
-
-Roughly in this order, I think.
-
-- Why there's no AI in the server itself: the runner architecture
-- Why Postgres, not git, is the source of truth
-- To work with AI for the long haul, rules should be checks, not documents
-- Building an AI team and then removing it
-- Having AI verify AI
-- Where to draw the line for approval
-- Passwords never go through the AI: designing the server browser
-- Why I built an app platform and then tore it all out
-- What I learned working with Claude for two months
+There were problems too. The guideline file Claude reads every time grew to 29KB, and features that have been deleted are still in it as "done". I'll write about that separately as well.
 
 ## Next post
 
-The next post is **why there's no AI in the server itself**. I'll write about how the runner borrows work from the server, why I didn't give the AI a shell, and why I decided to use subscription CLIs as they are.
+The next post is **why there's no AI in the server itself**. I'll write it around the interfaces: the queue SQL the runner uses to borrow work, the shape of the MCP tools, and why the AI doesn't get a shell.
