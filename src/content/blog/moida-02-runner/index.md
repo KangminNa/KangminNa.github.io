@@ -3,7 +3,7 @@ title: "Moida 2. 서버 본체에 AI를 두지 않은 이유"
 description: "AI는 러너가 빌려 가서 돌리고, 서버는 빌려 주고 승인만 받는다. 그 인터페이스와 이유"
 pubDate: 2026-12-06
 tags: [moida, ai-agent, architecture]
-draft: true
+draft: false
 ---
 
 세션을 정리하고 초안을 쓰려면 AI가 일을 해야 합니다. 그 AI를 어디서 돌릴지가 Moida의 첫 번째 큰 결정이었습니다.

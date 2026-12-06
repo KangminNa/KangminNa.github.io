@@ -3,7 +3,7 @@ title: "Moida 3. git이 아니라 Postgres를 원본으로 둔 이유"
 description: "세션과 글을 md + git이 아니라 Postgres에 두고, 버전은 트리거로 쌓기만 하게 한 설계. 그 인터페이스와 이유"
 pubDate: 2026-12-06
 tags: [moida, postgres, architecture]
-draft: true
+draft: false
 ---
 
 Moida에 처음 정해야 했던 것은 "모은 세션을 어디에 저장하나"였습니다.

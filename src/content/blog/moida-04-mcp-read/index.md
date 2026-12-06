@@ -3,7 +3,7 @@ title: "Moida 4. AI는 DB를 어떻게 읽는가: /mcp와 다섯 겹의 읽기 �
 description: "AI는 SQL 대신 /mcp의 도구로만 읽는다. 토큰이 요청자가 되고, 보이는 도구만 받고, Query가 SQL에서 거르는 순서와 에이전트 읽기 제한"
 pubDate: 2026-12-06
 tags: [moida, mcp, security, ai-agent]
-draft: true
+draft: false
 ---
 
 [지난 글](/blog/moida-03-postgres/)에서 원본을 Postgres 하나에 두기로 한 이야기를 했습니다. 그러면 질문이 하나 남습니다. **그 서버에 붙는 AI는 무엇이든 읽을 수 있는가?**
