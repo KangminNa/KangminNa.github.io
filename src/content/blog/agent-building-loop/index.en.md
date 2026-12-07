@@ -80,9 +80,7 @@ The loop sends the whole `messages` array to the model again at every step. When
 
 The cheapest fix is to truncate tool results when you add them. Make sure the model knows it was cut. That's what produces the behavior "if I need more, I ask again with a narrower range."
 
-```ts
-messages.push({ role: "tool", callId: call.id, content: clip(await execute(tools, call)) });
-```
+The `clip` in `runAgent` above does this. Right before a tool result goes into the history, it cuts everything past `MAX_TOOL_CHARS` and notes at the end how many characters were omitted.
 
 Going further, you can replace old tool results with summaries, or write the important facts into a separate note and put it at the front every time. Most of what people call "memory" is one of these two. A summary loses information, and the loss is invisible, so if you add summaries, check them first against the evaluation tasks (below).
 
