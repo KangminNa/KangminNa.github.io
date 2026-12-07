@@ -80,9 +80,7 @@ async function execute(tools: Record<string, Tool>, call: Call): Promise<string>
 
 가장 싼 대책은 도구 결과를 넣을 때 자르는 것입니다. 자른 사실을 모델이 알게 해야 합니다. 그래야 "더 필요하면 범위를 좁혀 다시 요청한다"는 행동이 나옵니다.
 
-```ts
-messages.push({ role: "tool", callId: call.id, content: clip(await execute(tools, call)) });
-```
+위 `runAgent`의 `clip`이 그 일을 합니다. 한도(`MAX_TOOL_CHARS`)를 넘으면 자르고, 몇 자를 생략했는지 글에 남깁니다.
 
 더 나아가면 오래된 도구 결과를 요약으로 바꾸거나, 중요한 사실을 별도 메모에 적어 매번 앞에 붙이는 방법이 있습니다. "메모리"라고 부르는 것의 대부분은 이 둘 중 하나입니다. 요약은 정보를 잃고 그 손실은 눈에 보이지 않으니, 요약을 도입하면 평가 작업(아래)에서 먼저 확인해야 합니다.
 
