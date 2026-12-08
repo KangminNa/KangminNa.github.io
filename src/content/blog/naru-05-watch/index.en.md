@@ -5,9 +5,9 @@ pubDate: 2026-08-31
 tags: [naru, monitoring, performance]
 ---
 
-One of the things that bugged me about NPM back in [post 1](/en/blog/naru-01-why/) was "I don't know when a container dies." The proxy just returns a 502, and I only found out when someone said "the site won't load."
+When a Docker container died, the proxy just returned a 502, and I only found out when someone said "the site won't load." On August 30 and 31, I made apps send a webhook alert only when their state changes, once when they go down and once when they recover. Showing server resources had slowed the resource page request to 2,000ms, and I got it down to 1ms.
 
-August 30 and 31 were the two days I filled in these **things you only see once you're running it**. Whether an app died, how busy the server is, what to do if you forget your password. And then how adding all that made the pages slow.
+One of the things that bugged me about NPM back in [post 1](/en/blog/naru-01-why/) was exactly this: "I don't know when a container dies." Add a command to recover a forgotten password and building from a repository subfolder, and those two days went into the **things you only see once you're running it**.
 
 ## I had to open the dashboard to know an app had died
 
@@ -48,7 +48,7 @@ So I split it up properly.
 
 Memory is read from `/proc/meminfo`, and I decided not to guess at values it can't read, just leave them blank. A blank is better than a wrong number. I also checked that reading it from inside a container gives the host's values.
 
-## And then the page took 2 seconds
+## I cut the 2-second resource page down to 1ms
 
 After adding it, I measured, and a single resource page request took **2,000ms**. The page refreshes every 5 seconds, so docker commands were basically running nonstop.
 
@@ -82,7 +82,7 @@ I didn't touch the proxy. I measured it too, and at 2,876 requests per second wi
 
 But I introduced a bug while fixing things. `docker inspect` ends with an error if even one nonexistent container is mixed in, and when that happened I was throwing away the results it had already read. So **apps that were running fine showed up as stopped**. I fixed it to keep whatever it did read and added two regression tests.
 
-## If you forget your password
+## I made password recovery work only from the server shell
 
 Up to this point, there was no way at all to recover if you forgot the admin password. So I made a command that only works from the server shell.
 
@@ -94,7 +94,7 @@ npm run admin reset                             delete all accounts → initial 
 
 I deliberately didn't expose this over the web. If the recovery path is on the web, that's a hole to break in through. Anyone who can get into the server can do anything anyway, so I made it work only there. Changing a password also ends all sessions logged in to that account.
 
-## Building from a repository subfolder
+## I let the Dockerfile live in a repository subfolder
 
 On the 31st I added one small but useful feature. Until then, the Dockerfile had to be at the **top level** of the repository. I wrote this in the commit.
 
@@ -108,7 +108,7 @@ Dockerfile not found in "apps/nope"
 
 I did a real deploy from a repository with different Dockerfiles at the top level and in `site/`, and confirmed the `site/` content came up. Thanks to this, Shelf could deploy its own intro page while keeping it in the same repository.
 
-## Afterwards
+## Password changes finally moved into the UI in v2
 
 Password recovery got solved with a shell command, but I still had to SSH into the server. Later, when I wrote the v2 design doc, I put this line in the "inconveniences I actually ran into" table.
 

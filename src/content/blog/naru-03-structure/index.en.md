@@ -5,11 +5,11 @@ pubDate: 2026-08-17T10:00:00+09:00
 tags: [naru, refactoring, architecture]
 ---
 
-As features piled up one by one, the code grew fast. And as the code grew, my hands started itching. From late July to August 17, I had more commits changing the **shape of the code** than adding features.
+As features piled up and the code grew, from late July to August 17 I had more commits changing the **shape of the code** than adding features. Experiments like zero comments, pattern names, and an HTML builder I let go of later, when I rebuilt it in Go. What stayed, and is still at the center of how I build Naru, is **tests that break when docs and code drift apart**.
 
-This post is about the experiments I tried during that time. To say it up front: some worked out, and some look a bit excessive now.
+My hands were itching when I started these experiments, so some worked out, and some look a bit excessive now.
 
-## Not leaving a single comment
+## Readable through method names instead of comments
 
 It started with comments. The deploy pipeline code had a row of numbered comments like "Step 1: fetch the repository", "Step 2: record the commit". Looking at them, I thought: if something needs a comment to explain it, why not just pull that part out into a function and give it a name?
 
@@ -29,7 +29,7 @@ It reads in order without any comments. I also split the proxy's long request ha
 
 > Write code that reads without comments — if it needs explaining, extract a method and give it a name
 
-## Giving patterns names
+## Splitting SslManager into Strategy and Adapter
 
 Next up was the certificate code. After piling certificate features in during the [last post](/en/blog/naru-02-proxy-https/), a single `SslManager` had grown to 286 lines. ACME, self-signed, manual upload, renewal, and Cloudflare API calls were all in one class.
 
@@ -50,7 +50,7 @@ In the docs, I wrote down the issuing methods as **Strategy** and the DNS provid
 
 I touched the controllers too. `ProxyController` was taking 7 separate components and `DeployController` 6. I changed them to take a single system that owns those components, and both dropped to 2. The code now reads like `this.proxy.hosts`, so you can see right away whose component it is. I liked that.
 
-## Pages as classes, HTML through a builder
+## An HTML builder so escaping can't be forgotten
 
 On the UI side, there were 12 functions returning HTML strings. Looking closer, there was a fair amount of duplication. The form styles were defined 4 times under different names, and the HTML escape function was defined 3 times with different implementations.
 

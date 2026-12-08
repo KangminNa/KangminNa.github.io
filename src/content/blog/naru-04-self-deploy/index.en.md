@@ -5,9 +5,9 @@ pubDate: 2026-08-17T18:00:00+09:00
 tags: [naru, docker, ci-cd]
 ---
 
-Shelf redeploys apps with a single push. But funnily enough, when I changed **Shelf itself**, I still had to log into the server and type `git pull` and `docker compose up --build` by hand. It deployed everyone else's stuff automatically while its own deploys were manual.
+Shelf redeploys apps with a single push. But funnily enough, when I changed **Shelf itself**, I still had to log into the server and type `git pull` and `docker compose up --build` by hand. On August 17 I had Shelf start a small helper container, so it redeploys itself when it receives a push.
 
-August 17 was the day I set out to fix that. And while getting it onto the production server, it was also the day I ran head-on into the **network problem** I grumbled about in [post 1](/en/blog/naru-01-why/).
+That afternoon, while getting it onto the production server, I ran head-on into the **network problem** I grumbled about in [post 1](/en/blog/naru-01-why/). I solved it by putting every container on one Docker network and calling them by container name. That approach carried all the way into v2.
 
 ## You can't swap out the boat you're standing in
 
@@ -33,7 +33,7 @@ The 3-second sleep at the start gives time to send a "got it" response back to t
 
 I kept the conditions for turning it on strict. It only works when `SELF_DEPLOY_SECRET` is set, it verifies the GitHub signature (HMAC-SHA256), and it only acts on pushes to the specified branch. The webhook doesn't open its own port either. Like the admin UI last time, it's received over HTTPS at `hooks.<domain>` behind the proxy.
 
-## And then the production server blew up that afternoon
+## Going around through host ports broke on the production server
 
 After putting self-deploy on the production server, the way the proxy reached apps caused one problem after another.
 
@@ -60,7 +60,7 @@ With NPM, I'd have had to edit the compose file for each service to do this, but
 
 I tested it with Shelf actually running as a container. I deployed an app with no ports published, pointed the proxy target at `shelf-nettest:80`, and got a 200 response.
 
-## But the old containers were still on the old network
+## On startup, I attached the old containers to shelf-net too
 
 Right after the fix, the next problem showed up. App containers created before the network change were still on the default bridge, so they kept throwing `EAI_AGAIN` until I redeployed each one.
 
@@ -78,7 +78,7 @@ async attachExistingContainers(): Promise<void> {
 
 After restarting Shelf, I confirmed the old containers were attached to both networks, `bridge` and `shelf-net`.
 
-## Everything else I fixed that afternoon
+## Four more things broke where roles weren't defined
 
 It was one of those days where fixing one thing turns up another. I fixed four more things that same afternoon.
 
@@ -94,7 +94,7 @@ That evening I wrote in the HISTORY doc that these failures were "gaps from **un
 
 > First check that the image is actually the new code. If the rebuild fails silently, the old code keeps running no matter what you fix.
 
-## Afterwards
+## Self-redeploy went away, the network approach stayed
 
 Funnily enough, this self-redeploy feature I put so much work into didn't make it to v2. The v1-to-v2 migration doc has a step telling you to delete the `/hooks/self` webhook on GitHub, and says "v2 has no self-update feature." Today, Naru gets updated by running `git pull` on the server and bringing it back up with compose.
 

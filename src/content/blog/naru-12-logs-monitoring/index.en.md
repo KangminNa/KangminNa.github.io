@@ -5,15 +5,17 @@ pubDate: 2026-11-25
 tags: [naru, monitoring, logging, docker]
 ---
 
+Left alone, Docker logs pile up with no size limit, and they disappear along with the container when you remove it. Naru now caps each container's logs at 30MB, saves the logs right before removing a container, and records CPU and memory to show them as graphs. The "app that dies as soon as it starts," which surfaced the same day, used to make Naru wait 60 seconds and then give a misleading hint. I fixed it so it's judged a failure in 4 seconds, build included.
+
 Once deployments were stable, the next question was "Is the server okay right now?" The watcher I built in [post 5](/en/blog/naru-05-watch/) told me when an app died, but there were questions it couldn't answer on its own.
 
 - How far are the logs piling up?
 - What errors were happening before yesterday's deploy?
 - Was the slowdown at dawn caused by memory?
 
-This post is about what I added to answer those questions, and about the "app that dies as soon as it starts," which surfaced the same day while I was deploying a real repository.
+Six decisions answer those questions, and the story of that app comes at the end.
 
-## What I decided not to do first
+## What I decided not to do first: editing the firewall from the UI
 
 When you talk about logs and monitoring, you naturally start wanting to touch the firewall too. But from the start I decided **not to edit the server firewall (iptables) directly from the UI**. There were three reasons.
 
@@ -146,7 +148,7 @@ It keeps what Naru saw (stops, deploy success and failure, disk, resources, rest
 
 Admin actions are recorded in one place in the UI code, and only when a request that changes something succeeds. If you put logging code in every screen, someday you'll miss one. And it records **only what was done**, not the values that were changed (like environment variables). The log must not become a path for secrets to leak.
 
-## Checking
+## Checking: the logs stayed and the alert came only once
 
 I checked it by putting the production setup as is into a lab running Docker inside Docker.
 
@@ -156,7 +158,7 @@ I checked it by putting the production setup as is into a lab running Docker ins
 
 I'll also write down what I couldn't confirm. When the whole server ran out of memory and the app died, Docker didn't mark it as "killed for lack of memory (OOMKilled)." So in that case it just shows up as "restarted." The case where a container has a memory limit and dies by hitting that limit was only checked with test code.
 
-## And the same day, an app that dies as soon as it starts
+## An app that dies as soon as it starts now fails in 4 seconds
 
 The day I was working on this, a problem surfaced while I was deploying a real repository. It was a repository with several apps in one Dockerfile.
 

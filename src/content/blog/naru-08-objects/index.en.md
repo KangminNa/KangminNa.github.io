@@ -5,9 +5,11 @@ pubDate: 2026-10-10T10:00:00+09:00
 tags: [naru, go, architecture]
 ---
 
-In the [last post](/en/blog/naru-07-go-rewrite/) I said I put up service creation, deployment, webhooks, and rollback in Go in a single day. It worked. But when I opened the code to add the next feature (per-service web server settings), I thought: this won't do as it is. So for two days I didn't add a single feature and changed **only the shape of the code**.
+The code I put up in Go in a single day in the [last post](/en/blog/naru-07-go-rewrite/) had 20 places branching on service kind with `if` and 12 places where UI code called the DB directly. So for two days I didn't add a single feature and changed **only the shape of the code**. I split what differs by kind into a bundle of five interfaces, and I enforced the rule that packages can't reference each other directly with architecture tests. 93 files changed, yet all 3,657 requests I sent during a webhook deployment came back 200.
 
-## What quickly written code looked like
+Service creation, deployment, webhooks, and rollback all worked. But when I opened the code to add the next feature (per-service web server settings), I thought: this won't do as it is.
+
+## The quickly written code had 20 `if`s on kind
 
 The deploy code looked roughly like this.
 
@@ -132,7 +134,7 @@ Values like domains, service names, and ports only become their type by passing 
 
 The storage, deploy, and web server code take a `DomainName`, not a `string`. So there's no need to check "is this a valid domain?" again. The type already guarantees it. Before, if you entered something non-numeric in the port field, it quietly became 0. Now it's stopped the moment it comes in with "Port must be 1–65535."
 
-## What I decided not to use
+## No DI container, no message queue
 
 On the flip side, there are things I decided not to use.
 
@@ -140,7 +142,7 @@ DI containers, generic repositories, async message queues, inheritance hierarchi
 
 For a program that's one server and one process, I judged the cost to outweigh the benefit. Considering how things went wrong in [post 3](/en/blog/naru-03-structure/) when I kept stacking patterns, leaving them out was the right call this time.
 
-## Names that show what they do
+## Names say what they do
 
 I named interfaces by **what they do** (`ImagePuller`, `PortChecker`), and implementations by **how they do it** (`ScryptHasher`, `SocketSender`). I don't use words like `Handler`, `Processor`, `Helper`, `Util`, `Info`, or `Data`. You can't tell what something does from those names alone.
 
@@ -188,7 +190,7 @@ Check         structure tests pass + design doc updated
 
 Finding out the shape is wrong after all the code is written makes fixing it painful. If you catch a mistake at the interface signature stage, you just erase it and you're done.
 
-## Did nothing really change?
+## 93 files changed, and nothing looked different
 
 Since this work kept features the same and only changed the shape, the checks were aimed at "is it really identical?"
 

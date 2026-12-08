@@ -5,11 +5,11 @@ pubDate: 2026-10-14
 tags: [naru, docker, systemd]
 ---
 
-Right before moving the production server to v2, I expanded Naru to two install methods. Running it with Docker, and installing it directly on the host and running it with systemd. Then four days later I deleted one of them entirely.
+I expanded Naru to two install methods, then deleted one of them entirely four days later. I kept running it with Docker and deleted the host install, which installs it directly on the host and runs it with systemd. The deleted code was 613 lines. The host install had a gap where requests failed for up to 30 seconds whenever a container's IP changed, and closing it meant adding more code for a method production didn't even use.
 
-This is the story of a feature I deleted four days after building it. The deleted code was 613 lines, and writing it and then deleting it taught me far more than never writing it would have.
+I added it right before moving the production server to v2. Writing it and then deleting it taught me far more than never writing it would have.
 
-## Why I added it: what you can't see from inside a container
+## Why I added it: from inside a container, you can't see outside Docker
 
 Naru runs as two containers together with the web server (Caddy). This setup had a limit. I wrote this in the design doc.
 
@@ -102,7 +102,7 @@ NARU_INSTALL=docker  → just accepted, for old compose files
 
 In case it's ever really needed later, I noted in the design doc which commit to bring it back from.
 
-## Verification: nothing on the production side should change
+## Verification: the Docker method stayed the same, down to the character
 
 Since this was a deletion, there was only one thing to verify. **Is the Docker method really unchanged?**
 
@@ -110,7 +110,7 @@ Since this was a deletion, there was only one thing to verify. **Is the Docker m
 - Starting with existing data, the DB change that drops the IP column ran without problems
 - First deploy (response check by name) succeeded, all 1,686 HTTPS requests during a redeploy got 200, and monitoring said "all healthy"
 
-## Something else that happened the same day
+## Same-day incident: I gave the dev compose its own project name
 
 Right before deleting the host install, there was another incident the same day. The **development** `compose.yml` at the top of the repository got run on the production server, and it overwrote the production containers that used the same project name (`naru`). After recovering by hand, I cleanly separated the development setup from production.
 

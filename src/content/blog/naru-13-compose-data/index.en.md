@@ -5,7 +5,9 @@ pubDate: 2026-11-27T10:00:00+09:00
 tags: [naru, docker-compose, sqlite, docker]
 ---
 
-At the end of the [last post](/en/blog/naru-12-logs-monitoring/) I said the root of the build target problem was **a repository where several apps run together**. Repositories like that usually start the web app, API, workers, and DB together from one compose file. This post is about how Naru came to deploy whole compose files. It's also about a bug I found two days after building it, where data quietly disappeared.
+Two days after making Naru deploy whole compose files, I found a bug where data written by containers quietly disappeared on every deploy. Because the working folder was swapped out as a whole, recreated containers saw an empty folder, and containers left as they were kept writing to an already deleted folder without any error. This post is about adding compose deployment, and about fixing that bug by syncing the working folder in place.
+
+At the end of the [last post](/en/blog/naru-12-logs-monitoring/) I said the root of the build target problem was **a repository where several apps run together**. Repositories like that usually start the web app, API, workers, and DB together from one compose file. Along the way, there's also the story of rebuilding a table just to change one SQLite CHECK constraint.
 
 ## Repositories where you can't just pick one app
 
@@ -99,7 +101,7 @@ Docker resolves relative paths in a compose file (like `./uploads`) **on the ser
 
 So I made the working folder mounted so it shows up at **the same path** on the server and in the Naru container (`NARU_HOST_DATA`). Without this setting, the Compose kind blocks you with "Configuration needed." I figured being blocked from the start is better than quietly running on the wrong path.
 
-## Rebuilding a table to change one CHECK
+## To change a CHECK, turn off foreign keys and rebuild the table
 
 To add `compose` as a kind, I had to change the DB too. The `kind` column in the `services` table had a CHECK on it from the start.
 
@@ -128,7 +130,7 @@ if rows.Next() { tx.Rollback() }
 
 Service IDs are carried over as they are too. As I said in [post 9](/en/blog/naru-09-switch/), the webhook URL is that ID.
 
-## Checking: a repository with five services
+## Checking: a repository with five services deployed in 12 seconds
 
 I put the production setup into a lab running Docker inside Docker, and checked it with a repository that has five services: db, migrate, server, web, and worker. The repository has four build targets, `depends_on: service_completed_successfully`, a relative-path volume `./uploads`, and `env_file: .env`.
 
@@ -140,7 +142,7 @@ I put the production setup into a lab running Docker inside Docker, and checked 
 
 So far so good.
 
-## Two days later: the bug where data disappeared
+## Two days later: swapping the working folder made data disappear
 
 At first, on every deploy I **fetched the code into a new folder and swapped out the whole working folder.** It looks like a clean approach. You never end up in a half-changed state.
 
@@ -234,7 +236,7 @@ Is this a run-once service?
 
 I checked with an app made of redis, a run-once migrate, and web. When I stopped the group and started it again, everything except migrate started, and migrate's start time stayed the same.
 
-## Bonus: stopping always showed up as "failed"
+## Bonus: stopping now waits as long as the caller allows
 
 I found one more thing in the lab. Stop and restart were getting cut off by the default 10-second timeout on Docker calls. But the time Docker waits after telling a container to stop is also 10 seconds. So an app that ignores SIGTERM always showed up as "failed." On top of that, Docker was still stopping it in the background, and a start would slip in during that time and tangle up the state.
 

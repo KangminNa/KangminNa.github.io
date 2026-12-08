@@ -5,6 +5,8 @@ pubDate: 2026-10-08
 tags: [naru, go, ux]
 ---
 
+Over two months of running Shelf on the production server, I collected eleven pain points, and several of them came from the same root: apps and proxy hosts were splitting the domains between them. So I merged the two into a single unit called a **service** and rewrote the backend from Node.js in Go. On the night I renamed it Naru, I shipped v2, and while I redeployed twice in a row through a webhook, all 1,687 requests I sent came back 200.
+
 In the [last post](/en/blog/naru-06-caddy/) I said I'd decided to switch the web server engine to Caddy. That same day, another design doc appeared. Its title was "Shelf v2 — Feature cleanup and UI redesign." What started as just swapping the engine grew into a plan to do three things at once.
 
 1. Rewrite the backend in Go.
@@ -15,7 +17,7 @@ To the question of why do it all at once, I answered in the doc like this.
 
 > I'm redrawing the UI in Go anyway. If I port the old UI as is and then fix it again, I do the work twice.
 
-## What I ran into over two months
+## I ran into eleven pain points in two months
 
 This time I decided to start not from "it would be nice if" but from **things that actually happened**. When I gathered what I'd run into while using Shelf on the production server for two months, there were eleven. Here are a few.
 
@@ -64,7 +66,7 @@ I pulled principles out of the eleven pain points. For each one, I also noted wh
 
 And I wrote that this is what sets it apart from NPM: **diagnostics that are possible because it knows both the app config and the proxy.** The app listens on 3000 but the proxy sends to 8080, the domain points to a different server, the webhook isn't coming in. A tool that only knows the proxy can't tell you these things.
 
-## Why Go
+## Go does almost everything with its standard library
 
 Here's how I picked the tech.
 
@@ -78,13 +80,13 @@ Here's how I picked the tech.
 
 You might remember that in [post 3](/en/blog/naru-03-structure/) I built my own element builder so I wouldn't forget to escape things. `html/template` does that at the language level. Keeping external libraries to a minimum and getting almost everything from the standard library was a big deal. In the end it's one image with one binary, so it's light to put on a server, too.
 
-## How to take over what's already running
+## Never touch the v1 DB, only read it and copy
 
 Rebuilding didn't mean I could stop the production server. So I set one principle for data migration: **never touch the v1 DB.** v2 only reads the v1 DB and copies it into a new file, and if something goes wrong, I can just bring the v1 image back up.
 
 So existing accounts would survive as is, I made Go verify the scrypt password hashes v1 used, exactly the same way. I also kept the container naming rule (`shelf-{name}`) so v2 could take over running apps without restarting them.
 
-## And the name, Naru
+## I renamed Shelf to Naru
 
 On October 8, right before I started writing code, I changed the name in the README first. There were three reasons.
 
@@ -96,7 +98,7 @@ Naru means a ferry landing. The place where requests arrive and cross over to ea
 
 That said, I decided to keep the names of the app containers (`shelf-*`) and network (`shelf-net`) that were already running, and take them over as is. I couldn't take everything down just to rename it. Anything newly created uses `naru`.
 
-## What I built that night
+## That night I shipped everything from first run to zero-downtime deploys
 
 The night I changed the name, I pushed three chunks at once.
 

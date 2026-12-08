@@ -5,9 +5,9 @@ pubDate: 2026-10-10T18:00:00+09:00
 tags: [naru, migration, docker]
 ---
 
-Once Naru, rewritten in Go, had automatic HTTPS, per-service web server config, and monitoring, logs, and diagnostics, there was only one thing left. **Switching the server that was actually running from v1 (Shelf, Node) to v2 (Naru, Go).**
+I switched a server that was actually running from v1 (Shelf, Node) to v2 (Naru, Go). During the switch, HTTP was down for **0.6 seconds**, and HTTPS for 6.7 seconds while certificates were issued. Because I ran v2 as a shadow next to v1 first, I found and fixed two addresses that responded differently from v1 before switching.
 
-It sounds simple, but my services were actually running on that server. The v1 container held ports 80/443, and next to it were the app containers v1 had started. It felt like swapping the engine on a plane in flight.
+Naru, rewritten in Go, already had automatic HTTPS, per-service web server config, and monitoring, logs, and diagnostics. But my services were actually running on that server. The v1 container held ports 80/443, and next to it were the app containers v1 had started. It felt like swapping the engine on a plane in flight.
 
 ## Decision 1. Write down what must not break, before changing anything
 
@@ -73,7 +73,7 @@ for each domain in v1:
 
 This way I can find out "what will be different after the switch?" **before** switching.
 
-## First, on a fake production server
+## First, I rehearsed it end to end on a fake production server
 
 Before running the shadow on the production server, I rehearsed even that. I ran Docker inside Docker (DinD) to build a fake production server, and had the real v1 image hold 80/443. In the v1 DB I put an account, two apps, an external connection, a disabled address, a manually uploaded certificate, and even a notification address. Then I followed the migration doc exactly, start to finish.
 
@@ -119,7 +119,7 @@ After the fix, I ran the shadow again and the HTTPS responses matched for every 
 
 Without the shadow, users would have found these two before I did, after the switch.
 
-## The switch
+## The switch: HTTP was down 0.6 seconds, HTTPS 6.7
 
 All the prep was done, and the actual switch was three lines.
 
@@ -143,7 +143,7 @@ The only ports open to the outside are 80/443, and the other port v1 had kept op
 
 Right after that, I actually tried rolling back too. v2→v1 was down for 1.5 seconds, and v1→v2 again for 0.5 seconds, and the app container start times stayed the same as at the beginning. I only felt at ease once I'd confirmed rollback worked for real, not just on paper.
 
-## One more thing the rehearsal taught me
+## The container left after a rollback is deleted by name too
 
 While trying the rollback, I learned something I didn't know. Every time v1 starts, it registers its built-in landing site as an app and creates a `shelf-landing` container. v2 doesn't know about this app, so if you roll back and then come back to v2, you're left with an orphan container. So I added a step to the doc that deletes this container **by name**. I stuck to the "delete only by name" rule I set at the start here too.
 

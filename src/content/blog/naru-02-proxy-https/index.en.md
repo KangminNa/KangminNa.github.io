@@ -5,11 +5,11 @@ pubDate: 2026-07-29
 tags: [naru, https, reverse-proxy]
 ---
 
+Shelf (today's Naru) in its first week could only get **one certificate per domain**, with **only HTTP-01** for validation. So over three days I put multiple domains on one certificate. I also added wildcard and self-signed certificates and moved the admin UI itself behind the HTTPS proxy. But a lot of what I built then disappears later, when v2 switches its web server engine to Caddy.
+
 In the [last post](/en/blog/naru-01-why/) I said I started out with "let's put deployment, logs, and monitoring on top of NPM." Once I actually got building, though, before putting anything on top I had to catch up with **what NPM already did**. The first thing I ran into was certificates.
 
-Shelf (today's Naru) in its first week could route requests by domain and get Let's Encrypt certificates. The problem was that that's all it could do. **One certificate per domain**, and **only HTTP-01** for validation. Things I never even thought about when using NPM started failing one by one.
-
-## Things that didn't work once I used it
+## The certificate features weren't enough to replace NPM
 
 - To serve `example.com` and `www.example.com`, I had to get two separate certificates.
 - I couldn't get wildcard certificates like `*.example.com` at all. Let's Encrypt only issues wildcards through DNS-01 validation.
@@ -79,7 +79,7 @@ Strict-Transport-Security: max-age=63072000; includeSubDomains
 
 I split the certificate dialog into three tabs: Let's Encrypt / Self-signed / Upload your own.
 
-## But the admin UI itself was on :81
+## I made the admin UI register itself behind the proxy
 
 Once I got this far, things got a little funny. All the apps were going out nicely over HTTPS on 80/443, but the Shelf UI that manages them had to be reached by opening a separate port, `:81`. Over HTTP, no less.
 
@@ -101,7 +101,7 @@ private registerAdminDomain(port: number): void {
 
 The target is always `127.0.0.1` because the proxy and the admin UI live in the same process. With this, the admin UI gets a certificate and opens over HTTPS just like the apps, and `:81` no longer needs to be open to the outside. This idea, "put the admin UI behind the proxy as just another service," carries all the way through to today's Naru.
 
-## How I checked that it worked
+## I wrote 26 tests first and checked by hand too
 
 Around this time I built proper tests for the first time. With no new library, just the test runner built into Node, I first wrote 26 unit and integration tests, and added the features above while making them pass.
 
@@ -123,7 +123,7 @@ Right before putting it on the production server, I did one round of locking up 
 
 I also wrote this, along with recommended settings for running it, in the README.
 
-## And most of it changed
+## A lot of what I built in those three days was gone in v2
 
 To be honest, a lot of what I built in those three days disappears later. In v2, when I switched the web server engine to Caddy, Caddy took over issuing certificates on its own, and things like uploaded certificates, self-signed certificates, and DNS-01 went onto the "not carried over from v1" list. I also decided not to have per-host HTTPS/HSTS options in v2.
 

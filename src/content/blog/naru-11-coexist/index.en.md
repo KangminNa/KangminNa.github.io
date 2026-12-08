@@ -5,9 +5,11 @@ pubDate: 2026-11-21
 tags: [naru, docker, buildkit]
 ---
 
-When I designed Naru, the server I had in mind was "a server where Naru starts every app." The real server was nothing like that. There were bundles started by other compose projects, containers sitting alone on the default bridge, and Dockerfiles that built fine locally but failed only in Naru.
+When I designed Naru, the server I had in mind was "a server where Naru starts every app," but the real server had bundles started by other compose projects and containers sitting alone on the default bridge. Some Dockerfiles built fine locally but failed only in Naru. Over a month I closed these gaps, and now Naru connects addresses to containers it didn't start and takes them over only after the new one responds.
 
-In [post 1](/en/blog/naru-01-why/) I grumbled that NPM "doesn't know Docker," and now it was my turn. Naru only knew **the containers it had started itself**. Over a month I closed these gaps one by one. One principle ran through all of it. **Don't touch other people's containers.**
+In [post 1](/en/blog/naru-01-why/) I grumbled that NPM "doesn't know Docker," and now it was my turn. Naru only knew **the containers it had started itself**. One principle ran through all of it. **Don't touch other people's containers.**
+
+There are six decisions. Decision 1 is about reaching containers on other networks, 2 to 4 are about `.env` and builds, and 5 and 6 are about looking at other people's containers and taking them over.
 
 ## Decision 1. Don't move other containers; the web server goes to them
 
@@ -163,7 +165,7 @@ I was careful about a few things when filling in the screen too.
 
 In the lab, I tried moving a compose bundle (web + a DB on its own network) to a repository that deliberately fails. When the build failed, the old container kept responding at the address. After fixing the repository and redeploying, the same address moved over to the new app, it reached the DB, and the env var, volume, and header settings were all intact. The values didn't show up anywhere, not in the UI, the deploy history, or the server logs, and the original compose containers kept running the whole time.
 
-## Looking back
+## Knowing about a container isn't the same as touching it
 
 Boiled down, here's what that month was.
 

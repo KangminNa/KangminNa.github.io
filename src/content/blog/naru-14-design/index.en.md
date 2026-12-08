@@ -5,9 +5,11 @@ pubDate: 2026-11-27T18:00:00+09:00
 tags: [naru, design, css, html]
 ---
 
-The day I finished the Compose work from the [last post](/en/blog/naru-13-compose-data/), I also worked on the UI. I built a screen showing every container on this server, made the other screens match it, and finally settled on a design of Naru's own. This is the last post in the series.
+Naru's admin UI has **no JavaScript.** Even so, you can select several containers and restart them at once. Opening it in dark mode doesn't flash, and on narrow screens you can open and close the menu. The trick is a table that's one form, a theme the server writes from the start, and a checkbox menu.
 
-There's one premise to lay down first. Naru's admin UI has **no JavaScript.** The server renders HTML, and everything works through forms and links only. The CSP in the response headers is locked to `default-src 'self'`. Most of the decisions in this post came from that premise.
+The server renders HTML, and everything works through forms and links only. The CSP in the response headers is locked to `default-src 'self'`. Most of the decisions in this post came from that premise.
+
+The day I finished the Compose work from the [last post](/en/blog/naru-13-compose-data/), I built a screen showing every container on this server, made the other screens match it, and finally settled on a design of Naru's own. Of the eight decisions, the first three are about the container screen and the last five are about the design. This is the last post in the series.
 
 ## Decision 1. Only what I actually used in Portainer
 
@@ -110,7 +112,7 @@ Removal isn't forced here either. If containers are attached, Docker refuses, an
 
 In the lab, I selected the web server and a container with volumes together and removed them. On the confirmation screen the web server showed as "skipped," and it was still there after the removal. The container and its anonymous volume were gone, and the named volume remained. When I created an internal-only network and attached a container with the alias `api`, another container on the same network could reach it at `api`.
 
-## The other screens in the same shape
+## The other screens use the container screen's tables and badges
 
 I used the container screen's tables, badges, and summary row on the other screens too. Home became a dashboard with a summary row and a services table, and service detail got fixed tabs (Status, Deployments, Domains, Compose, Web server, Settings, Logs). I also made every screen the same width. That way the top doesn't jump around as you move between menus.
 
@@ -196,7 +198,7 @@ During a big UI change like this one, the test earned its keep. Every time I wan
 
 For the font, I bundled the Pretendard 1.3.9 variable font (SIL OFL 1.1, about 2MB) inside Naru along with its license file. Loading it from an outside CDN would mean opening the CSP to that address too. Serving it myself lets me keep `default-src 'self'` as is. While it loads, the system font is shown (`font-display: swap`).
 
-## What's left
+## What's left: port checks and picking a container per service
 
 Here's the next work still in the design doc.
 
@@ -207,6 +209,6 @@ Here's the next work still in the design doc.
 
 Shelf started in July as a module framework, became a container deployment tool, and was rebuilt in Go to become Naru. At first I just thought I'd bolt some logs onto Nginx Proxy Manager, and now it handles receiving, starting, and watching over the apps on my server.
 
-Looking back, what I learned the most from was **the things I decided not to do**. I piled up patterns until they caused trouble and then tore them out, I deleted an install method that was four days old, and I never added editing the firewall from the UI, a shell, or prune. I think deciding what to leave out to keep the server safe took more time than adding any one more feature.
+Looking back, what I learned the most from was **the things I decided not to do**. I piled up patterns until they caused trouble and then tore them out, I deleted an install method that was four days old, and I never added editing the firewall from the UI, a shell, or prune. I think deciding what to leave out to keep the server safe took more time than adding any one more feature. If you're building a similar tool, write down what you won't add, and why, before you write the feature list.
 
 This is where the series ends. Thank you for reading.

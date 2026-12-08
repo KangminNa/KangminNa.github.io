@@ -5,9 +5,9 @@ pubDate: 2026-10-04
 tags: [naru, caddy, reverse-proxy]
 ---
 
-By [post 5](/en/blog/naru-05-watch/), I had built v1 and used it on the production server for almost two months. Then, over two days, October 3 and 4, I didn't change a single line of code. I made three commits, and they were **only design docs**. A proposal to switch the web server engine to Caddy, a usability analysis I wrote after actually using Caddy, and one sentence rewriting what Shelf is.
+In v1, Shelf's admin UI and web server were one piece, so a single bug in the admin UI code could take down every site on the server along with it. So I decided to switch the web server engine to Caddy and split the work: Caddy takes the traffic, and Shelf decides what goes where. This is the story of letting go of the certificate feature I spent three days building in [post 2](/en/blog/naru-02-proxy-https/) and the proxy I struggled to fix in [post 4](/en/blog/naru-04-self-deploy/).
 
-The certificate feature I spent three days building in [post 2](/en/blog/naru-02-proxy-https/). The proxy I struggled to fix in [post 4](/en/blog/naru-04-self-deploy/). This is the story of letting all of that go.
+By then I'd used the v1 I built up to [post 5](/en/blog/naru-05-watch/) on the production server for almost two months. Over two days, October 3 and 4, I didn't change a single line of code. I made three commits, and they were **only design docs**. A proposal to switch the web server engine to Caddy, a usability analysis I wrote after actually using Caddy, and one sentence rewriting what Shelf is.
 
 ## A web server that was only forwarding
 
@@ -27,7 +27,7 @@ I'd cared so much about making things easy to handle in the UI that, as an actua
 
 The last row was the scariest. A single bug in the admin UI code could crash the process, and then **every site** on the server would go down with it. That was the cost of the admin tool and the web server being one body.
 
-## Splitting the side that manages from the side that works
+## Caddy takes the traffic, Shelf owns the config
 
 So I decided to separate them. Caddy takes the real traffic, and Shelf only decides "what goes where" and hands that to Caddy.
 
@@ -47,7 +47,7 @@ I set two principles here.
 
 I also wrote down what I decided not to do. Keeping the old proxy and Caddy side by side behind a switch — dropped, because I'd have to maintain two of everything. If I need to roll back, I can just go back to the old image. Editing the whole Caddyfile in the UI — also dropped, because changes made in the UI and changes made in text would overwrite each other. There had to be one source.
 
-## Not just writing docs, actually running it
+## Running Caddy myself turned up a way to lose control of it
 
 If I only wrote a proposal and moved on, I was sure it would bite me later. So I ran Caddy v2.11.6 in local Docker and tried things one by one. Along the way I found something pretty scary.
 
@@ -87,7 +87,7 @@ Caddy has a feature that converts a Caddyfile to JSON (`POST /adapt`), so Shelf 
 
 I also left these lines in the doc's "things not to break" list: automatic HTTPS is the default and turning it off is the exception; don't invent a new config syntax just for Shelf.
 
-## And I changed one sentence
+## Shelf is now my server's web server
 
 The third commit changed only the doc's first sentence.
 

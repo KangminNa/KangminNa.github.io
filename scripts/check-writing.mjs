@@ -32,8 +32,38 @@ function parse(file) {
 		prose,
 		headings: lines.filter((l, i) => /^#{2,6}\s/.test(l) && !isInCode(lines, i)).length,
 		fences: lines.filter((l) => /^\s*(```|~~~)/.test(l)).length,
-		images: (body.match(/!\[[^\]]*\]\([^)]+\)/g) ?? []).length,
+		images: (body.match(/!\[[^\]]*\]\([^)]+\)|<video[\s>]/g) ?? []).length,
+		longRuns: longTextRuns(lines, fm.split('\n').length + 2),
 	};
+}
+
+/**
+ * 그림·영상·표·코드 블록 없이 글만 이어지는 구간을 찾는다. 소제목은 끊김으로 치지 않는다.
+ * 반환: [{ from: 시작 행, chars: 글자 수 }]
+ */
+function longTextRuns(lines, offset = 0, limit = 1500) {
+	const runs = [];
+	let from = 0;
+	let chars = 0;
+	let inCode = false;
+	const close = (i) => {
+		if (chars > limit) runs.push({ from: from + offset, to: i + offset, chars });
+		chars = 0;
+		from = i + 1;
+	};
+	lines.forEach((line, i) => {
+		if (/^\s*(```|~~~)/.test(line)) {
+			inCode = !inCode;
+			return close(i);
+		}
+		if (inCode) return;
+		if (/!\[[^\]]*\]\(|<video[\s>]|<img[\s>]|^\s*\|/.test(line)) return close(i);
+		if (/^#{2,6}\s/.test(line)) return;
+		if (!chars) from = i + 1;
+		chars += line.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`]/g, '').trim().length;
+	});
+	close(lines.length);
+	return runs;
 }
 
 function isInCode(lines, idx) {
@@ -98,6 +128,10 @@ function check(slug) {
 			if (bold > 2) add(lang, 'warn', n, `한 문단에 굵게 ${bold}개 (문단당 하나 권장)`);
 			if (lang === 'ko' && /[가-힣]!/.test(text)) add(lang, 'warn', n, `느낌표  ← ${text.trim().slice(0, 60)}`);
 		}
+		// 글이 길게 이어지면 그림·영상·표가 먼저 (WRITING.md 6절). 영어는 같은 분량이 대략 1.8배 길다.
+		if (lang === 'ko')
+			for (const r of doc.longRuns)
+				add('ko', 'warn', 0, `${r.from}~${r.to}행: 그림·표·코드 없이 ${r.chars}자가 이어집니다. 보여 줄 자료([그림 필요: …])를 넣을 자리`);
 		if (lang === 'ko' && commas.length > 5)
 			add('ko', 'warn', 0, `연결어미 바로 뒤 쉼표 ${commas.length}곳 (사람 글은 드뭅니다). 예: ${commas.slice(0, 3).join(', ')}`);
 		if (lang === 'en') {
@@ -115,7 +149,7 @@ function check(slug) {
 		for (const [k, label] of [
 			['headings', '소제목 수'],
 			['fences', '코드 블록 수'],
-			['images', '이미지 수'],
+			['images', '이미지·영상 수'],
 		])
 			if (a[k] !== b[k]) add('en', 'error', 0, `${label}가 원문과 다릅니다 (ko ${a[k]}, en ${b[k]})`);
 	}

@@ -5,11 +5,11 @@ pubDate: 2026-07-20
 tags: [naru, docker, nginx-proxy-manager]
 ---
 
-If you've ever put a bunch of things on a single server, there's a tool you've probably heard of. **Nginx Proxy Manager**, NPM for short. (Not npm, the node package manager.)
+I used **Nginx Proxy Manager**, NPM for short, happily for quite a while. (Not npm, the node package manager.) But as my services grew, I kept having to attach each container to the same Docker network as NPM, and deployment, logs, and outage alerts were still separate. So I started building **Naru**, a tool where the proxy knows the containers directly and also handles deployment, logs, and monitoring.
 
-I used it happily for quite a while too. This series is a record, in order, of what I thought through while building **Naru**, a project that started when I was using NPM and thought, "If it's going to be like this, why don't I just build one myself?" This first post is about how it started.
+This series is a record, in order, of what I thought through while building Naru. This first post is about how it started.
 
-## What Nginx Proxy Manager is
+## NPM does nginx config through a web UI
 
 When you run several services on a server, it usually ends up like this. The blog on port 3000, a side project API on 8080, some dashboard on 9000. But you can't have people come in through `blog.example.com:3000`, so you put a reverse proxy in front and have it split traffic: "requests for this domain go to this port."
 
@@ -35,7 +35,7 @@ In the SSL tab you can get a Let's Encrypt certificate with one button, and it r
 
 Installing it takes just one docker compose file. The first time you use it, it's the kind of tool that makes you think, "Why didn't I know about this sooner?" It really was much easier for me than when I was editing nginx config files by hand.
 
-## But as I kept using it
+## NPM doesn't know about Docker networks
 
 The problems started as my services grew.
 
@@ -57,7 +57,7 @@ But other gaps kept showing up too.
 - **To see logs, I go into the server again.** To see what requests came in or why an app died, I ended up SSHing in and typing `docker logs`.
 - **I don't know when a container dies.** The proxy just returns a 502, and I only found out when someone said, "The site won't load."
 
-## If it's going to be like this, why not build it myself
+## The proxy should just know the containers
 
 At some point this thought hit me.
 
@@ -67,7 +67,7 @@ If the proxy holds `docker.sock`, it can know where containers are and attach it
 
 So, **NPM with deployment, logs, and monitoring on top**. That was the tool I wanted. In July 2026, I started the project.
 
-## It started somewhere a bit off at first
+## I threw out the first design in a week and switched to containers
 
 I'll confess the first commit was pretty different from what it is now. The first name was **Shelf**, and I was trying to build "a framework that lets you make the small apps you run on your own server as modules." You'd define a module with four files (`manifest.json`, `schema.ts`, `logic.ts`, `pages/`), and the framework would handle the DB, routing, and auth.
 
@@ -91,13 +91,13 @@ with a Dockerfile         redeploy via webhook on push
 
 In the first week, webhook deployment, admin login, tokens for private repositories, and rolling back to a previous deployment all went in.
 
-## One thing I settled up front
+## I decided the admin account equals root
 
 Holding `docker.sock` effectively means holding the server. Through that socket you can create and delete every container on the host.
 
 So from the start I made it firm that **the admin account is equivalent to root**. Instead of building fine-grained permissions, the premise is that it's just me on my server, or I only give accounts to people I'd trust with the server. That's still the case today.
 
-## And the name
+## Three months later, I renamed Shelf to Naru
 
 About three months later, when I switched the proxy engine to Caddy and rewrote it in Go, I also renamed it to **Naru**. Naru means a ferry landing: I named it as the place where requests arrive and cross over to each service, and where new versions come in and dock. I'll talk about that separately later.
 
