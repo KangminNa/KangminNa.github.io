@@ -10,24 +10,24 @@ draft: false
 
 기준은 2026-12-08에 읽은 [주간 트렌딩](https://github.com/trending?since=weekly) 페이지입니다. 별 개수와 주간 증가분은 그 페이지에서 읽은 값이고, 설명은 각 저장소의 README를 직접 읽고 요약했습니다. 읽지 못한 내용은 쓰지 않았고, 언어 비율은 확인하지 못해 적지 않았습니다.
 
-그날 페이지에는 15곳이 올라 있었습니다. 순위 상위 8곳이 아니라, 그중 AI 에이전트 주변 도구라고 제가 판단한 8곳을 골랐습니다. 나머지 7곳(anthropics/formal-math, basalt, bitcoin, omlx, crossdesk, autoclip, cursor/plugins)은 주제가 달라 뺐습니다.
+그날 페이지에는 15곳이 올라 있었습니다. 페이지 순위로 자른 상위 8곳이 아니라, 그중 AI 에이전트 주변 도구라고 제가 판단한 8곳을 골랐고, 표는 이 8곳끼리 주간 증가분이 큰 순서입니다. 나머지 7곳(anthropics/formal-math, basalt, bitcoin, omlx, crossdesk, autoclip, cursor/plugins)은 주제가 달라 뺐습니다.
 
 글은 요약 표, 저장소별 정리, 공통 흐름 네 가지, 한계 순서입니다.
 
 ## 요약 표: 별은 많고 주제는 한쪽으로 몰렸다
 
-별은 전체 개수, 주간은 이번 주 증가분이고, 표는 주간 증가분이 큰 순서입니다.
+트렌딩 15곳 중 AI 에이전트 관련 8곳을 골라 주간 증가분 큰 순으로 정렬했습니다. 별은 전체 개수, 주간은 이번 주 증가분입니다.
 
 | 저장소 | 별 | 주간 | 라이선스 | 한 줄 설명 |
 |---|---|---|---|---|
-| [stablyai/orca](https://github.com/stablyai/orca) | 165,303 | +15,894 | MIT | 코딩 에이전트를 병렬로 굴리는 에이전트 IDE |
-| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | 137,186 | +6,680 | MIT | 브랜드 디자인 시스템을 정리한 DESIGN.md 모음 |
-| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | 80,628 | +4,403 | MIT | 다이어그램 54종을 HTML+SVG로 그리는 스킬 |
-| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,181 | +3,959 | MIT | 여러 플랫폼을 가로질러 주제를 조사하는 스킬 |
-| [p-e-w/heretic](https://github.com/p-e-w/heretic) | 46,345 | +2,245 | AGPL-3.0 | 학습 없이 언어 모델을 수정하는 도구 |
-| [andrewyng/openworker](https://github.com/andrewyng/openworker) | 22,008 | +2,146 | MIT | 데스크톱 AI 동료 앱과 에이전트 SDK |
-| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 12,393 | +2,079 | Apache-2.0 | GPU·RAM·SSD에 모델을 나눠 돌리는 추론 엔진 |
-| [Infisical/infisical](https://github.com/Infisical/infisical) | 33,288 | +1,977 | MIT (ee 디렉터리 제외) | 시크릿·인증서·접근·AI 에이전트 보안 플랫폼 |
+| [stablyai/orca](https://github.com/stablyai/orca) | 165,385 | +15,894 | MIT | 코딩 에이전트를 병렬로 굴리는 에이전트 IDE |
+| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | 137,201 | +6,680 | MIT | 브랜드 디자인 시스템을 정리한 DESIGN.md 모음 |
+| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | 80,642 | +4,403 | MIT | 다이어그램 54종을 HTML+SVG로 그리는 스킬 |
+| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,193 | +3,959 | MIT | 여러 플랫폼을 가로질러 주제를 조사하는 스킬 |
+| [p-e-w/heretic](https://github.com/p-e-w/heretic) | 46,347 | +2,245 | AGPL-3.0 | 학습 없이 언어 모델을 수정하는 도구 |
+| [andrewyng/openworker](https://github.com/andrewyng/openworker) | 22,015 | +2,146 | MIT | 데스크톱 AI 동료 앱과 에이전트 SDK |
+| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 12,428 | +2,079 | Apache-2.0 | GPU·RAM·SSD에 모델을 나눠 돌리는 추론 엔진 |
+| [Infisical/infisical](https://github.com/Infisical/infisical) | 33,292 | +1,977 | MIT (ee 디렉터리 제외) | 시크릿·인증서·접근·AI 에이전트 보안 플랫폼 |
 
 ## 저장소별 정리
 
@@ -93,7 +93,7 @@ draft: false
 
 - 기본 방식은 임의 랭크 제거(ARA), 고전적인 방식은 방향성 제거(abliteration)이고, 매개변수는 Optuna로 최적화합니다.
 - 거부율과 KL 발산 같은 점수를 쓰는 scorer 플러그인을 직접 쓸 수 있습니다.
-- 처리한 모델을 Hugging Face에 올릴 때 재현 정보(`reproduce` 폴더와 `reproduce.json`)를 선택해 함께 올릴 수 있고, `heretic --reproduce`로 같은 모델을 다시 만듭니다. 바이트 단위로 같은 모델이 나오는 것은 환경이 원본과 완전히 같을 때뿐이고, 가중치 파일 해시는 환경에 따라 같을 수도 다를 수도 있다고 README가 밝힙니다.
+- 처리한 모델을 Hugging Face에 올릴 때 재현 정보(`reproduce` 폴더와 `reproduce.json`)를 선택해 함께 올릴 수 있고, `heretic --reproduce`로 같은 모델을 다시 만듭니다. README는 환경이 원본과 완전히 같을 때 바이트 단위로 같은 모델을 만들 수 있다고 설명합니다. Heretic은 내보낸 가중치 파일의 해시를 원본과 대조하는데, 환경이 얼마나 비슷한지에 따라 같을 수도 다를 수도 있다고 README가 밝힙니다.
 - RTX 3090에서 Qwen3-4B-Instruct-2507을 기본 설정으로 처리하면 30~40분 걸린다고 README가 밝힙니다.
 
 쓰는 방식은 `pip install -U heretic-llm` 뒤 `heretic <모델 이름>`을 실행하는 것입니다. 주의할 점이 둘 있습니다. README 맨 위에 이 저장소가 보관(archived)됐다고 적혀 있고, 라이선스는 AGPL-3.0입니다. 검열을 제거한 모델은 용도에 책임이 따르므로 쓰기 전에 조건을 확인해야 합니다.
@@ -149,6 +149,6 @@ draft: false
 
 ## 한계: 트렌딩은 별 증가 기준이라 품질 지표가 아니다
 
-주간 트렌딩은 별이 얼마나 빨리 늘었는지로 줄을 세웁니다. 코드 품질, 안정성, 보안 검토 여부는 반영하지 않습니다. 이 글도 README를 읽고 정리했을 뿐 어느 도구도 직접 설치해 돌려 보지 않았습니다. README의 수치(Heretic의 처리 시간, Magnitude의 속도 주장)는 저장소의 주장이고 제가 검증한 값이 아닙니다.
+GitHub 주간 트렌딩은 별이 얼마나 빨리 늘었는지로 줄을 세웁니다. 이 글의 표는 그 15곳에서 고른 8곳을 주간 증가분으로 다시 정렬한 것이라 페이지의 순서와 다릅니다. 이 기준은 코드 품질, 안정성, 보안 검토 여부는 반영하지 않습니다. 이 글도 README를 읽고 정리했을 뿐 어느 도구도 직접 설치해 돌려 보지 않았습니다. README의 수치(Heretic의 처리 시간, Magnitude의 속도 주장)는 저장소의 주장이고 제가 검증한 값이 아닙니다.
 
 또 Heretic처럼 이번 주 순위에 올랐지만 이미 보관 처리된 저장소가 있습니다. 쓰려는 도구가 있으면 별 개수보다 최근 커밋, 이슈 상황, 라이선스를 먼저 보세요. 에이전트에게 권한을 주는 도구라면 승인 단계와 샌드박스가 있는지부터 확인하는 편이 안전합니다.

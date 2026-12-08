@@ -10,24 +10,24 @@ I picked the 8 AI agent tools out of the 15 repositories on this week's GitHub w
 
 The baseline is the [weekly trending page](https://github.com/trending?since=weekly) as I read it on 2026-12-08. Star counts and weekly gains come from that page, and the descriptions are summaries of each repository's README, which I read myself. I didn't write anything I couldn't read, and I left out language breakdowns because I couldn't confirm them.
 
-The page listed 15 repositories that day. These 8 are not the top 8 by rank. They are the ones I judged to be tools around AI agents. I left out the other 7 (anthropics/formal-math, basalt, bitcoin, omlx, crossdesk, autoclip, cursor/plugins) because their topics differ.
+The page listed 15 repositories that day. These 8 are not the top 8 by page rank. They are the ones I judged to be tools around AI agents, and the table sorts those 8 by weekly gain. I left out the other 7 (anthropics/formal-math, basalt, bitcoin, omlx, crossdesk, autoclip, cursor/plugins) because their topics differ.
 
 The post goes in this order: a summary table, one section per repository, four shared trends, and the limits.
 
 ## Summary Table: Lots of Stars, One Direction
 
-Stars is the total count. Weekly is this week's gain, and the table is sorted by that weekly gain.
+I picked the 8 AI-agent-related repositories out of the 15 on the trending list and sorted them by weekly gain, largest first. Stars is the total count, and Weekly is this week's gain.
 
 | Repository | Stars | Weekly | License | In one line |
 |---|---|---|---|---|
-| [stablyai/orca](https://github.com/stablyai/orca) | 165,303 | +15,894 | MIT | Agent IDE that runs coding agents in parallel |
-| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | 137,186 | +6,680 | MIT | DESIGN.md files describing brand design systems |
-| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | 80,628 | +4,403 | MIT | Skill that draws 54 diagram types as HTML+SVG |
-| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,181 | +3,959 | MIT | Skill that researches a topic across many platforms |
-| [p-e-w/heretic](https://github.com/p-e-w/heretic) | 46,345 | +2,245 | AGPL-3.0 | Tool that modifies language models without training |
-| [andrewyng/openworker](https://github.com/andrewyng/openworker) | 22,008 | +2,146 | MIT | Desktop AI coworker app and agent SDK |
-| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 12,393 | +2,079 | Apache-2.0 | Inference engine that spreads models across GPU, RAM, and SSD |
-| [Infisical/infisical](https://github.com/Infisical/infisical) | 33,288 | +1,977 | MIT (except ee directories) | Platform for secrets, certificates, access, and AI agent security |
+| [stablyai/orca](https://github.com/stablyai/orca) | 165,385 | +15,894 | MIT | Agent IDE that runs coding agents in parallel |
+| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | 137,201 | +6,680 | MIT | DESIGN.md files describing brand design systems |
+| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | 80,642 | +4,403 | MIT | Skill that draws 54 diagram types as HTML+SVG |
+| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,193 | +3,959 | MIT | Skill that researches a topic across many platforms |
+| [p-e-w/heretic](https://github.com/p-e-w/heretic) | 46,347 | +2,245 | AGPL-3.0 | Tool that modifies language models without training |
+| [andrewyng/openworker](https://github.com/andrewyng/openworker) | 22,015 | +2,146 | MIT | Desktop AI coworker app and agent SDK |
+| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 12,428 | +2,079 | Apache-2.0 | Inference engine that spreads models across GPU, RAM, and SSD |
+| [Infisical/infisical](https://github.com/Infisical/infisical) | 33,292 | +1,977 | MIT (except ee directories) | Platform for secrets, certificates, access, and AI agent security |
 
 ## Repository by Repository
 
@@ -93,7 +93,7 @@ The problem is that modifying a model is usually work only for those with large 
 
 - The default modifier is Arbitrary-Rank Ablation (ARA), the classic one is directional ablation (abliteration), and parameters are tuned with Optuna.
 - You can write your own scorer plugins, which score things like refusal rate and KL divergence.
-- When uploading a processed model to Hugging Face, you can optionally include reproducibility information (a `reproduce` folder and `reproduce.json`), and `heretic --reproduce` rebuilds the model from it. The README says a byte-for-byte identical model comes out only when your environment is exactly identical to the original, and that the weight-file hashes may or may not match otherwise.
+- When uploading a processed model to Hugging Face, you can optionally include reproducibility information (a `reproduce` folder and `reproduce.json`), and `heretic --reproduce` rebuilds the model from it. The README says it can produce a byte-for-byte identical model when your environment is exactly identical to the original. Heretic checks the weight-file hashes against the manifest, and they may or may not match depending on how close your system is.
 - The README says processing Qwen3-4B-Instruct-2507 with the default configuration takes about 30 to 40 minutes on an RTX 3090.
 
 To use it, run `pip install -U heretic-llm` and then `heretic <model name>`. Two cautions. The top of the README says this repository has been archived, and the license is AGPL-3.0. Removing a model's censorship puts responsibility on how you use it, so check the terms first.
@@ -149,6 +149,6 @@ To use it, sign up for Infisical Cloud or self-host by cloning the repository, c
 
 ## Limits: Trending Ranks by Star Growth, Not Quality
 
-Weekly trending sorts by how fast stars grew. It doesn't reflect code quality, stability, or whether anyone reviewed security. This post also only summarizes READMEs, and I didn't install or run any of these tools. Figures in the READMEs (Heretic's processing time, Magnitude's speed claims) are the repositories' claims, not values I verified.
+GitHub's weekly trending sorts by how fast stars grew. The table here re-sorts the 8 repositories I picked from those 15 by weekly gain, so its order differs from the page. Neither order reflects code quality, stability, or whether anyone reviewed security. This post also only summarizes READMEs, and I didn't install or run any of these tools. Figures in the READMEs (Heretic's processing time, Magnitude's speed claims) are the repositories' claims, not values I verified.
 
 Some repositories, like Heretic, made this week's list but are already archived. If you plan to use one, look at recent commits, issue activity, and the license before the star count. For tools that get permissions over your agents, check first whether they have approval steps and a sandbox.
