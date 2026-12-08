@@ -20,14 +20,14 @@ draft: false
 
 | 저장소 | 별 | 주간 | 라이선스 | 한 줄 설명 |
 |---|---|---|---|---|
-| [stablyai/orca](https://github.com/stablyai/orca) | 165,385 | +15,894 | MIT | 코딩 에이전트를 병렬로 굴리는 에이전트 IDE |
-| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | 137,201 | +6,680 | MIT | 브랜드 디자인 시스템을 정리한 DESIGN.md 모음 |
-| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | 80,642 | +4,403 | MIT | 다이어그램 54종을 HTML+SVG로 그리는 스킬 |
-| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,193 | +3,959 | MIT | 여러 플랫폼을 가로질러 주제를 조사하는 스킬 |
-| [p-e-w/heretic](https://github.com/p-e-w/heretic) | 46,347 | +2,245 | AGPL-3.0 | 학습 없이 언어 모델을 수정하는 도구 |
-| [andrewyng/openworker](https://github.com/andrewyng/openworker) | 22,015 | +2,146 | MIT | 데스크톱 AI 동료 앱과 에이전트 SDK |
-| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 12,428 | +2,079 | Apache-2.0 | GPU·RAM·SSD에 모델을 나눠 돌리는 추론 엔진 |
-| [Infisical/infisical](https://github.com/Infisical/infisical) | 33,292 | +1,977 | MIT (ee 디렉터리 제외) | 시크릿·인증서·접근·AI 에이전트 보안 플랫폼 |
+| [stablyai/orca](https://github.com/stablyai/orca) | 165,265 | +15,894 | MIT | 코딩 에이전트를 병렬로 굴리는 에이전트 IDE |
+| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | 137,175 | +6,680 | MIT | 브랜드 디자인 시스템을 정리한 DESIGN.md 모음 |
+| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | 80,619 | +4,403 | MIT | 다이어그램 54종을 HTML+SVG로 그리는 스킬 |
+| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,176 | +3,959 | MIT | 여러 플랫폼을 가로질러 주제를 조사하는 스킬 |
+| [p-e-w/heretic](https://github.com/p-e-w/heretic) | 46,345 | +2,245 | AGPL-3.0 | 학습 없이 언어 모델을 수정하는 도구 |
+| [andrewyng/openworker](https://github.com/andrewyng/openworker) | 22,003 | +2,146 | MIT | 데스크톱 AI 동료 앱과 에이전트 SDK |
+| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 12,382 | +2,079 | Apache-2.0 | GPU·RAM·SSD에 모델을 나눠 돌리는 추론 엔진 |
+| [Infisical/infisical](https://github.com/Infisical/infisical) | 33,283 | +1,977 | MIT (ee 디렉터리 제외) | 시크릿·인증서·접근·AI 에이전트 보안 플랫폼 |
 
 ## 저장소별 정리
 

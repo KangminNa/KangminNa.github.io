@@ -20,14 +20,14 @@ I picked the 8 AI-agent-related repositories out of the 15 on the trending list 
 
 | Repository | Stars | Weekly | License | In one line |
 |---|---|---|---|---|
-| [stablyai/orca](https://github.com/stablyai/orca) | 165,385 | +15,894 | MIT | Agent IDE that runs coding agents in parallel |
-| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | 137,201 | +6,680 | MIT | DESIGN.md files describing brand design systems |
-| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | 80,642 | +4,403 | MIT | Skill that draws 54 diagram types as HTML+SVG |
-| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,193 | +3,959 | MIT | Skill that researches a topic across many platforms |
-| [p-e-w/heretic](https://github.com/p-e-w/heretic) | 46,347 | +2,245 | AGPL-3.0 | Tool that modifies language models without training |
-| [andrewyng/openworker](https://github.com/andrewyng/openworker) | 22,015 | +2,146 | MIT | Desktop AI coworker app and agent SDK |
-| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 12,428 | +2,079 | Apache-2.0 | Inference engine that spreads models across GPU, RAM, and SSD |
-| [Infisical/infisical](https://github.com/Infisical/infisical) | 33,292 | +1,977 | MIT (except ee directories) | Platform for secrets, certificates, access, and AI agent security |
+| [stablyai/orca](https://github.com/stablyai/orca) | 165,265 | +15,894 | MIT | Agent IDE that runs coding agents in parallel |
+| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | 137,175 | +6,680 | MIT | DESIGN.md files describing brand design systems |
+| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | 80,619 | +4,403 | MIT | Skill that draws 54 diagram types as HTML+SVG |
+| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,176 | +3,959 | MIT | Skill that researches a topic across many platforms |
+| [p-e-w/heretic](https://github.com/p-e-w/heretic) | 46,345 | +2,245 | AGPL-3.0 | Tool that modifies language models without training |
+| [andrewyng/openworker](https://github.com/andrewyng/openworker) | 22,003 | +2,146 | MIT | Desktop AI coworker app and agent SDK |
+| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 12,382 | +2,079 | Apache-2.0 | Inference engine that spreads models across GPU, RAM, and SSD |
+| [Infisical/infisical](https://github.com/Infisical/infisical) | 33,283 | +1,977 | MIT (except ee directories) | Platform for secrets, certificates, access, and AI agent security |
 
 ## Repository by Repository
 
