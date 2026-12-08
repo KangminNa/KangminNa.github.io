@@ -20,14 +20,14 @@ draft: false
 
 | 저장소 | 별 | 주간 | 라이선스 | 한 줄 설명 |
 |---|---|---|---|---|
-| [stablyai/orca](https://github.com/stablyai/orca) | 165,265 | +15,894 | MIT | 코딩 에이전트를 병렬로 굴리는 에이전트 IDE |
-| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | 137,175 | +6,680 | MIT | 브랜드 디자인 시스템을 정리한 DESIGN.md 모음 |
-| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | 80,619 | +4,403 | MIT | 다이어그램 54종을 HTML+SVG로 그리는 스킬 |
-| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,176 | +3,959 | MIT | 여러 플랫폼을 가로질러 주제를 조사하는 스킬 |
-| [p-e-w/heretic](https://github.com/p-e-w/heretic) | 46,345 | +2,245 | AGPL-3.0 | 학습 없이 언어 모델을 수정하는 도구 |
-| [andrewyng/openworker](https://github.com/andrewyng/openworker) | 22,003 | +2,146 | MIT | 데스크톱 AI 동료 앱과 에이전트 SDK |
-| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 12,382 | +2,079 | Apache-2.0 | GPU·RAM·SSD에 모델을 나눠 돌리는 추론 엔진 |
-| [Infisical/infisical](https://github.com/Infisical/infisical) | 33,283 | +1,977 | MIT (ee 디렉터리 제외) | 시크릿·인증서·접근·AI 에이전트 보안 플랫폼 |
+| [stablyai/orca](https://github.com/stablyai/orca) | 165,546 | +15,894 | MIT | 코딩 에이전트를 병렬로 굴리는 에이전트 IDE |
+| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | 137,240 | +6,680 | MIT | 브랜드 디자인 시스템을 정리한 DESIGN.md 모음 |
+| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | 80,669 | +4,403 | MIT | 다이어그램 54종을 HTML+SVG로 그리는 스킬 |
+| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,215 | +3,959 | MIT | 여러 플랫폼을 가로질러 주제를 조사하는 스킬 |
+| [p-e-w/heretic](https://github.com/p-e-w/heretic) | 46,353 | +2,245 | AGPL-3.0 | 학습 없이 언어 모델을 수정하는 도구 |
+| [andrewyng/openworker](https://github.com/andrewyng/openworker) | 22,036 | +2,146 | MIT | 데스크톱 AI 동료 앱과 에이전트 SDK |
+| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 12,520 | +2,079 | Apache-2.0 | GPU·RAM·SSD에 모델을 나눠 돌리는 추론 엔진 |
+| [Infisical/infisical](https://github.com/Infisical/infisical) | 33,300 | +1,977 | MIT (ee 디렉터리 제외) | 시크릿·인증서·접근·AI 에이전트 보안 플랫폼 |
 
 ## 저장소별 정리
 
@@ -115,7 +115,7 @@ draft: false
 
 [Magnitude](https://github.com/magnitudedev/magnitude)는 모델을 GPU, RAM, SSD에 나눠 올려 보통의 Mac과 PC에서 돌리는 오픈소스 추론 엔진입니다. Apple Silicon, NVIDIA, AMD, Intel GPU, 또는 CPU만으로도 동작합니다.
 
-풀려는 문제는 큰 오픈 모델이 GPU 메모리에 들어가지 않는다는 것입니다. README의 설명은 이렇습니다. 요즘 큰 모델은 전문가(expert) 수백 개로 나뉜 희소 MoE이고 토큰마다 5% 안팎만 켜집니다. 그래서 VRAM에는 공통 층과 자주 쓰는 전문가를, RAM에는 그다음 층을, SSD에는 나머지를 두고 다음에 쓸 전문가를 미리 끌어 올립니다.
+풀려는 문제는 큰 오픈 모델이 GPU 메모리에 들어가지 않는다는 것입니다. README의 설명은 이렇습니다. 요즘 큰 모델은 전문가(expert) 수백 개로 나뉜 희소 MoE이고 토큰마다 5% 안팎만 켜집니다. 그래서 VRAM에는 공통 층과 가장 자주 쓰는 전문가를, RAM에는 그다음으로 자주 쓰는 전문가를, SSD에는 나머지를 두고 다음에 쓸 전문가를 미리 끌어 올립니다.
 
 - 모델과 칩에 맞춰 커널을 자동으로 조정하고, 모델마다 맞는 추측 디코딩 초안 모델을 짝지어 줍니다.
 - 에이전트 여러 개를 동시에 돌릴 때를 위해 KV 메모리를 유연하게 줄이고 늘리며 접두사 캐시를 공유합니다.
