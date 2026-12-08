@@ -10,7 +10,7 @@ I picked the 8 AI agent tools out of the 15 repositories on this week's GitHub w
 
 The baseline is the [weekly trending page](https://github.com/trending?since=weekly) as I read it on 2026-12-08. Star counts and weekly gains come from that page, and the descriptions are summaries of each repository's README, which I read myself. I didn't write anything I couldn't read, and I left out language breakdowns because I couldn't confirm them.
 
-The page listed 15 repositories that day. I left out the 7 that aren't tools around agents (anthropics/formal-math, basalt, bitcoin, omlx, crossdesk, autoclip, cursor/plugins) because their topics differ.
+The page listed 15 repositories that day. These 8 are not the top 8 by rank. They are the ones I judged to be tools around AI agents. I left out the other 7 (anthropics/formal-math, basalt, bitcoin, omlx, crossdesk, autoclip, cursor/plugins) because their topics differ.
 
 The post goes in this order: a summary table, one section per repository, four shared trends, and the limits.
 
@@ -20,14 +20,14 @@ Stars is the total count. Weekly is this week's gain, and the table is sorted by
 
 | Repository | Stars | Weekly | License | In one line |
 |---|---|---|---|---|
-| [stablyai/orca](https://github.com/stablyai/orca) | 165,265 | +15,894 | MIT | Agent IDE that runs coding agents in parallel |
-| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | 137,175 | +6,680 | MIT | DESIGN.md files describing brand design systems |
-| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | 80,619 | +4,403 | MIT | Skill that draws 54 diagram types as HTML+SVG |
-| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,176 | +3,959 | MIT | Skill that researches a topic across many platforms |
+| [stablyai/orca](https://github.com/stablyai/orca) | 165,303 | +15,894 | MIT | Agent IDE that runs coding agents in parallel |
+| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | 137,186 | +6,680 | MIT | DESIGN.md files describing brand design systems |
+| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | 80,628 | +4,403 | MIT | Skill that draws 54 diagram types as HTML+SVG |
+| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,181 | +3,959 | MIT | Skill that researches a topic across many platforms |
 | [p-e-w/heretic](https://github.com/p-e-w/heretic) | 46,345 | +2,245 | AGPL-3.0 | Tool that modifies language models without training |
-| [andrewyng/openworker](https://github.com/andrewyng/openworker) | 22,003 | +2,146 | MIT | Desktop AI coworker app and agent SDK |
-| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 12,382 | +2,079 | Apache-2.0 | Inference engine that spreads models across GPU, RAM, and SSD |
-| [Infisical/infisical](https://github.com/Infisical/infisical) | 33,283 | +1,977 | MIT (except ee directories) | Platform for secrets, certificates, access, and AI agent security |
+| [andrewyng/openworker](https://github.com/andrewyng/openworker) | 22,008 | +2,146 | MIT | Desktop AI coworker app and agent SDK |
+| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 12,393 | +2,079 | Apache-2.0 | Inference engine that spreads models across GPU, RAM, and SSD |
+| [Infisical/infisical](https://github.com/Infisical/infisical) | 33,288 | +1,977 | MIT (except ee directories) | Platform for secrets, certificates, access, and AI agent security |
 
 ## Repository by Repository
 
@@ -64,7 +64,7 @@ To use it, copy the DESIGN.md of a site you like into your project root and tell
 
 The problem it targets is that an agent's training data runs months behind what communities already know. The main features:
 
-- Reddit, HN, Polymarket, and GitHub work without keys, and a setup wizard unlocks X, YouTube, and others on first run.
+- Reddit, HN, Polymarket, and GitHub work without keys, and a setup wizard unlocks X, YouTube, and others on first run. X needs a token or a browser login, and some sources need their own keys and fees.
 - It merges coverage of the same event from different platforms into one cluster.
 - Given a company name, it reads patent filings and careers pages for hints of things not yet announced.
 - Asked what's trending without a topic, a discovery mode returns 5 to 10 topics ranked by velocity.
@@ -81,6 +81,7 @@ The problem is that agent-drawn diagrams look clunky and clash with your brand. 
 - Give it a site address and it pulls that site's colors and fonts so later diagrams match.
 - Import commands redraw draw.io, Mermaid, Excalidraw, and PlantUML files in this style, and an export command saves a diagram as SVG or PNG.
 - It installs on hosts that read Agent Skills, including Cursor, Claude Code, Codex, Copilot, and Gemini CLI.
+- By default it loads fonts from Google Fonts, which is its only network request. With system fonts there are no requests.
 
 To use it, install with `npx skills add cathrynlavery/diagram-design` (Claude Code can also use the plugin marketplace) and ask something like "make me an architecture diagram with a frontend, backend, database, and Redis."
 
@@ -92,7 +93,7 @@ The problem is that modifying a model is usually work only for those with large 
 
 - The default modifier is Arbitrary-Rank Ablation (ARA), the classic one is directional ablation (abliteration), and parameters are tuned with Optuna.
 - You can write your own scorer plugins, which score things like refusal rate and KL divergence.
-- When uploading a processed model to Hugging Face, it can include reproducibility information (a `reproduce` folder). The README says that if your environment is exactly identical to the original, the model can be rebuilt byte for byte.
+- When uploading a processed model to Hugging Face, you can optionally include reproducibility information (a `reproduce` folder and `reproduce.json`), and `heretic --reproduce` rebuilds the model from it. The README says a byte-for-byte identical model comes out only when your environment is exactly identical to the original, and that the weight-file hashes may or may not match otherwise.
 - The README says processing Qwen3-4B-Instruct-2507 with the default configuration takes about 30 to 40 minutes on an RTX 3090.
 
 To use it, run `pip install -U heretic-llm` and then `heretic <model name>`. Two cautions. The top of the README says this repository has been archived, and the license is AGPL-3.0. Removing a model's censorship puts responsibility on how you use it, so check the terms first.
@@ -108,7 +109,7 @@ The problem it addresses is letting an agent do work while a person decides how 
 - Commands can be confined with an NVIDIA OpenShell sandbox, the macOS sandbox, or a Windows local account.
 - Mention @OpenWorker in Slack and the task runs on your desktop and the reply returns to the thread. Recurring tasks can be scheduled.
 
-To use it, install the app, add a model key, set a working folder, and ask for something like a one-page brief from the meeting notes in it. The SDK comes from `npm install @openworkerai/harness-sdk`.
+To use it, install the app, add a model key, set a working folder, and ask for something like a one-page brief from the meeting notes in it. The SDK comes from `npm install @openworkerai/harness-sdk`. The README notes that the Windows build isn't code-signed yet, so SmartScreen shows a warning.
 
 ### Magnitude Runs Large Models Locally by Tiering GPU, RAM, and SSD
 
@@ -134,7 +135,7 @@ The problem is secrets and certificates scattered across environments, and the r
 - Certificates, KMS, PAM: certificate issuance and renewal, key management, and privileged access with session recording.
 - Agent Vault: an agent's requests go through a proxy that attaches the real credential at the network boundary, so a prompt-injected agent has no secret to leak.
 
-To use it, sign up for Infisical Cloud or self-host with `docker compose -f docker-compose.prod.yml up`. An Access Bundle groups the services an agent can call, and time-limited sessions scoped to one bundle are issued through the CLI or API.
+To use it, sign up for Infisical Cloud or self-host by cloning the repository, copying `.env.example` to `.env`, and running `docker compose -f docker-compose.prod.yml up`. An Access Bundle groups the services an agent can call, and time-limited sessions scoped to one bundle are issued through the CLI or API. An encrypted record of every request an agent makes is kept in your own Amazon S3 bucket.
 
 ## Four Shared Trends
 

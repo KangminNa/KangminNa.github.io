@@ -10,7 +10,7 @@ draft: false
 
 기준은 2026-12-08에 읽은 [주간 트렌딩](https://github.com/trending?since=weekly) 페이지입니다. 별 개수와 주간 증가분은 그 페이지에서 읽은 값이고, 설명은 각 저장소의 README를 직접 읽고 요약했습니다. 읽지 못한 내용은 쓰지 않았고, 언어 비율은 확인하지 못해 적지 않았습니다.
 
-그날 페이지에는 15곳이 올라 있었고, 에이전트 주변 도구가 아닌 7곳(anthropics/formal-math, basalt, bitcoin, omlx, crossdesk, autoclip, cursor/plugins)은 주제가 달라 뺐습니다.
+그날 페이지에는 15곳이 올라 있었습니다. 순위 상위 8곳이 아니라, 그중 AI 에이전트 주변 도구라고 제가 판단한 8곳을 골랐습니다. 나머지 7곳(anthropics/formal-math, basalt, bitcoin, omlx, crossdesk, autoclip, cursor/plugins)은 주제가 달라 뺐습니다.
 
 글은 요약 표, 저장소별 정리, 공통 흐름 네 가지, 한계 순서입니다.
 
@@ -20,14 +20,14 @@ draft: false
 
 | 저장소 | 별 | 주간 | 라이선스 | 한 줄 설명 |
 |---|---|---|---|---|
-| [stablyai/orca](https://github.com/stablyai/orca) | 165,265 | +15,894 | MIT | 코딩 에이전트를 병렬로 굴리는 에이전트 IDE |
-| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | 137,175 | +6,680 | MIT | 브랜드 디자인 시스템을 정리한 DESIGN.md 모음 |
-| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | 80,619 | +4,403 | MIT | 다이어그램 54종을 HTML+SVG로 그리는 스킬 |
-| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,176 | +3,959 | MIT | 여러 플랫폼을 가로질러 주제를 조사하는 스킬 |
+| [stablyai/orca](https://github.com/stablyai/orca) | 165,303 | +15,894 | MIT | 코딩 에이전트를 병렬로 굴리는 에이전트 IDE |
+| [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | 137,186 | +6,680 | MIT | 브랜드 디자인 시스템을 정리한 DESIGN.md 모음 |
+| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | 80,628 | +4,403 | MIT | 다이어그램 54종을 HTML+SVG로 그리는 스킬 |
+| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,181 | +3,959 | MIT | 여러 플랫폼을 가로질러 주제를 조사하는 스킬 |
 | [p-e-w/heretic](https://github.com/p-e-w/heretic) | 46,345 | +2,245 | AGPL-3.0 | 학습 없이 언어 모델을 수정하는 도구 |
-| [andrewyng/openworker](https://github.com/andrewyng/openworker) | 22,003 | +2,146 | MIT | 데스크톱 AI 동료 앱과 에이전트 SDK |
-| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 12,382 | +2,079 | Apache-2.0 | GPU·RAM·SSD에 모델을 나눠 돌리는 추론 엔진 |
-| [Infisical/infisical](https://github.com/Infisical/infisical) | 33,283 | +1,977 | MIT (ee 디렉터리 제외) | 시크릿·인증서·접근·AI 에이전트 보안 플랫폼 |
+| [andrewyng/openworker](https://github.com/andrewyng/openworker) | 22,008 | +2,146 | MIT | 데스크톱 AI 동료 앱과 에이전트 SDK |
+| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 12,393 | +2,079 | Apache-2.0 | GPU·RAM·SSD에 모델을 나눠 돌리는 추론 엔진 |
+| [Infisical/infisical](https://github.com/Infisical/infisical) | 33,288 | +1,977 | MIT (ee 디렉터리 제외) | 시크릿·인증서·접근·AI 에이전트 보안 플랫폼 |
 
 ## 저장소별 정리
 
@@ -64,7 +64,7 @@ draft: false
 
 풀려는 문제는 에이전트의 학습 데이터가 커뮤니티가 이미 알아낸 것보다 몇 달 늦다는 것입니다. 핵심 기능은 다음과 같습니다.
 
-- 키 없이도 Reddit, HN, Polymarket, GitHub이 바로 되고, 처음 실행할 때 설정 마법사가 X, YouTube 등을 열어 줍니다.
+- 키 없이도 Reddit, HN, Polymarket, GitHub이 바로 되고, 처음 실행할 때 설정 마법사가 X, YouTube 등을 열어 줍니다. X는 토큰이나 브라우저 로그인이 필요하고, 일부 출처는 별도 키와 요금이 듭니다.
 - 같은 사건을 여러 플랫폼에서 다룬 글을 한 묶음으로 합칩니다.
 - 회사 이름을 주면 특허 출원과 채용 페이지에서 아직 발표되지 않은 움직임의 단서를 찾습니다.
 - 주제 없이 "지금 뜨는 것"을 물으면 속도순으로 주제 5~10개를 뽑는 발견 모드가 있습니다.
@@ -81,6 +81,7 @@ draft: false
 - 사이트 주소를 주면 그 사이트의 색과 글꼴을 가져와 이후 다이어그램에 맞춥니다.
 - draw.io, Mermaid, Excalidraw, PlantUML 파일을 이 스타일로 다시 그리는 가져오기 명령과, 다이어그램을 SVG·PNG로 내보내는 명령이 있습니다.
 - Cursor, Claude Code, Codex, Copilot, Gemini CLI 등 Agent Skills를 읽는 호스트에 설치됩니다.
+- 기본 글꼴은 Google Fonts에서 불러오고 이것이 유일한 네트워크 요청입니다. 시스템 글꼴로 바꾸면 요청이 없습니다.
 
 쓰는 방식은 `npx skills add cathrynlavery/diagram-design`으로 설치하고 (Claude Code는 플러그인 마켓플레이스로도 됩니다) "프론트엔드, 백엔드, DB, Redis가 있는 아키텍처 다이어그램을 만들어 줘"처럼 요청하는 것입니다.
 
@@ -92,7 +93,7 @@ draft: false
 
 - 기본 방식은 임의 랭크 제거(ARA), 고전적인 방식은 방향성 제거(abliteration)이고, 매개변수는 Optuna로 최적화합니다.
 - 거부율과 KL 발산 같은 점수를 쓰는 scorer 플러그인을 직접 쓸 수 있습니다.
-- 처리한 모델을 Hugging Face에 올릴 때 재현 정보(`reproduce` 폴더)를 함께 올릴 수 있습니다. 환경이 원본과 완전히 같으면 바이트 단위로 같은 모델을 다시 만들 수 있다고 README가 밝힙니다.
+- 처리한 모델을 Hugging Face에 올릴 때 재현 정보(`reproduce` 폴더와 `reproduce.json`)를 선택해 함께 올릴 수 있고, `heretic --reproduce`로 같은 모델을 다시 만듭니다. 바이트 단위로 같은 모델이 나오는 것은 환경이 원본과 완전히 같을 때뿐이고, 가중치 파일 해시는 환경에 따라 같을 수도 다를 수도 있다고 README가 밝힙니다.
 - RTX 3090에서 Qwen3-4B-Instruct-2507을 기본 설정으로 처리하면 30~40분 걸린다고 README가 밝힙니다.
 
 쓰는 방식은 `pip install -U heretic-llm` 뒤 `heretic <모델 이름>`을 실행하는 것입니다. 주의할 점이 둘 있습니다. README 맨 위에 이 저장소가 보관(archived)됐다고 적혀 있고, 라이선스는 AGPL-3.0입니다. 검열을 제거한 모델은 용도에 책임이 따르므로 쓰기 전에 조건을 확인해야 합니다.
@@ -108,7 +109,7 @@ draft: false
 - 명령을 NVIDIA OpenShell 샌드박스, macOS 샌드박스, Windows 로컬 계정으로 가둘 수 있습니다.
 - Slack에서 @OpenWorker를 부르면 데스크톱에서 작업이 돌고 답이 스레드로 돌아옵니다. 반복 작업 예약도 됩니다.
 
-쓰는 방식은 앱을 설치하고 모델 키를 넣은 뒤 작업 폴더를 지정해 "이 폴더의 회의록으로 한 장짜리 브리프를 만들어 줘" 같은 요청을 하는 것입니다. SDK는 `npm install @openworkerai/harness-sdk`로 받습니다.
+쓰는 방식은 앱을 설치하고 모델 키를 넣은 뒤 작업 폴더를 지정해 "이 폴더의 회의록으로 한 장짜리 브리프를 만들어 줘" 같은 요청을 하는 것입니다. SDK는 `npm install @openworkerai/harness-sdk`로 받습니다. README는 Windows 빌드가 아직 코드 서명되지 않아 SmartScreen 경고가 뜬다고 밝힙니다.
 
 ### Magnitude는 GPU, RAM, SSD를 계층으로 써서 큰 모델을 로컬에서 돌린다
 
@@ -119,7 +120,7 @@ draft: false
 - 모델과 칩에 맞춰 커널을 자동으로 조정하고, 모델마다 맞는 추측 디코딩 초안 모델을 짝지어 줍니다.
 - 에이전트 여러 개를 동시에 돌릴 때를 위해 KV 메모리를 유연하게 줄이고 늘리며 접두사 캐시를 공유합니다.
 - 모델은 지원하는 계열의 GGUF 파일이면 되고, OpenAI 호환 API를 제공합니다.
-- 한 번에 Pi, OpenCode, Hermes, Codex, Claude Code 등에 연결됩니다.
+- 클릭 한 번으로 Pi, OpenCode, Hermes, Codex, Claude Code 등에 연결됩니다.
 
 쓰는 방식은 설치 프로그램을 받아 실행하면 기기를 점검해 맞는 모델을 추천받는 것입니다. 서버에서는 `curl -fsSL https://magnitude.dev/install.sh | sh`로 CLI만 설치합니다. SSD에서 읽기만 하므로 플래시 마모가 없다고 README가 밝히지만, 그 속도 이득은 이 글에서 직접 재지 않았습니다.
 
@@ -134,7 +135,7 @@ draft: false
 - Certificates, KMS, PAM: 인증서 발급과 갱신, 키 관리, 세션 녹화가 되는 특권 접근.
 - Agent Vault: 에이전트의 요청이 프록시를 거쳐 가고, 실제 자격 증명은 네트워크 경계에서 프록시가 붙입니다. 에이전트가 프롬프트 주입을 당해도 샐 비밀이 없다는 설계입니다.
 
-쓰는 방식은 Infisical Cloud에 가입하거나, `docker compose -f docker-compose.prod.yml up`으로 직접 띄우는 것입니다. 접근 묶음(Access Bundle)은 에이전트가 부를 서비스를 묶은 것이고, 그 묶음에 한정한 시간 제한 세션은 CLI나 API로 발급합니다.
+쓰는 방식은 Infisical Cloud에 가입하거나, 저장소를 clone해 `.env.example`을 `.env`로 복사한 뒤 `docker compose -f docker-compose.prod.yml up`으로 직접 띄우는 것입니다. 접근 묶음(Access Bundle)은 에이전트가 부를 서비스를 묶은 것이고, 그 묶음에 한정한 시간 제한 세션은 CLI나 API로 발급합니다. 에이전트가 보낸 모든 요청의 암호화된 기록은 본인의 Amazon S3 버킷에 남습니다.
 
 ## 공통 흐름 네 가지
 
