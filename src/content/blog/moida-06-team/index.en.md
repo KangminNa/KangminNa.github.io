@@ -1,6 +1,6 @@
 ---
-title: "Moida 6. Why I Built an AI Team and Removed It Two Weeks Later"
-description: "Building an AI organization with team leads, team members, and reporting lines, then replacing it with one lead and role workers that share the same permissions. What stayed: delegation limits and loop prevention."
+title: "Moida 6. Why I Scrapped an AI Agent Org Chart After Two Weeks: Roles and Delegation Limits Instead of Reporting Lines"
+description: "I organized AI agents with team leads, team members, and reporting lines, then tore it out after two weeks. Now one lead delegates to twelve role workers with the same permissions; only delegation limits and loop prevention stayed."
 pubDate: 2026-12-06
 tags: [moida, ai-agent, architecture]
 draft: false
@@ -8,11 +8,11 @@ draft: false
 
 In [Part 2](/en/blog/moida-02-runner/) I wrote that the server only lends out work and the runner runs the AI. That leaves a question: **how do you split one job across several AIs?**
 
-The first answer was to draw an org chart, like a company. I grew that organization for two weeks, then tore the whole thing out on November 21.
+The first answer was to draw an org chart, like a company. I grew that organization for two weeks, then tore the whole thing out on November 21. Today one lead hands work to twelve role workers that share the same permissions, and the server caps delegation at depth 3.
 
 ![The path the agent structure took](./agent-path.png)
 
-## The first choice: an org chart
+## The first choice: a company-style org chart
 
 This is the design screen from November 6. Under the owner sits a blog team lead, and under that, people in charge of research, drafts, and the browser. It follows the way Paperclip, an open-source project I studied, treats agents as a company org chart.
 
@@ -34,7 +34,7 @@ So I built the organization in code.
 
 `waiting` was there from the start. If a lead holds on to execution while waiting for its team, then with only one runner they end up waiting on each other and stall.
 
-## The rules that piled up as it grew
+## Over two weeks, every problem added a rule
 
 Over the next two weeks, a rule was added every time a problem came up.
 
@@ -45,7 +45,7 @@ Over the next two weeks, a rule was added every time a problem came up.
 
 Each one had its reason. The problem was what they looked like all together.
 
-## What went wrong
+## The problem: a complicated structure and broken conversations
 
 On November 21, I said this in a conversation:
 
@@ -58,7 +58,7 @@ The decision log records two problems.
 
 The no-mixing rule was there for security, but because of it the product couldn't be used.
 
-## The change: one lead + identical workers
+## The change: one lead and workers with equal permissions
 
 ![Roles instead of reporting lines](./team-vs-roles.png)
 
@@ -71,9 +71,9 @@ The no-mixing rule was there for security, but because of it the product couldn'
 
 - Every worker has the same permissions. They read private data too, and use the browser, code, and make work alike.
 - Conversation happens only with the lead (now named Moda). The lead delegates to workers.
-- The reviewer is no longer "the team lead" but **"a worker other than the agent that submitted the work"**.
+- Instead of "the team lead", the reviewer is **"a worker other than the agent that submitted the work"**.
 
-The risk is written into the decision log as is. It was explained to me that if an AI that reads private data opens a malicious page, information can leak through a URL or an input, and I chose this knowing that. In exchange, **actions that change the outside world (publishing, sending, deleting) still require approval**.
+The risk is written into the decision log as is. I was told that if an AI that reads private data opens a malicious page, information can leak through a URL or an input, and I chose this knowing it. In exchange, **actions that change the outside world (publishing, sending, deleting) still require approval**.
 
 ## Interface 1: workers are roles, not names
 
@@ -92,7 +92,7 @@ Roles are a fixed list the server always keeps (`task/agent-roles.json`). It sta
 | Browser | browser | browse |
 | Memory | memory | tidy_session · general |
 
-The admin can't rename or delete role workers; only their tool, model, and limits can be changed. The lead delegates **by role**, not by worker id.
+The admin can't rename or delete role workers; only their tool, model, and limits can be changed. The lead delegates **by role** instead of by worker id.
 
 ```ts
 // One subtask in delegate_task (trimmed)
@@ -160,7 +160,7 @@ A top-level job (delegated by the lead or the admin) may pass its instruction al
 
 Going over isn't a new error type; it comes back as `rule_violation`. The blocking message says **what to do instead** for the same reason as the hook in [Part 5](/en/blog/moida-05-checks/): so the AI can go straight down the right path from where it was stopped.
 
-## What holds work together instead of rank
+## Limits and approvals hold work together instead of rank
 
 Here's what does the org chart's job today.
 
@@ -172,11 +172,11 @@ Here's what does the org chart's job today.
 | Risky work (splitting permissions) | Actions that change the outside world require approval |
 | Is it doing well (team check) | Scorecard, help and harm counts on learned rules |
 
-## The cost of this structure
+## The cost: permission-based protection and two weeks of work
 
 - **There's no protection from splitting permissions.** A worker that has read private data opens web pages. As I wrote in [Part 4](/en/blog/moida-04-mcp-read/), what binds workers today isn't "they can't see private data" but a token bound to one job, the tool list, and approvals.
 - **I threw away two weeks of work.** 11 team templates, the weekly team check, the app operations team. I even had to build a separate check so old terms (team lead, team member) don't linger in prompts.
-- **The limit numbers are guesses.** 3 · 5 · 10 and NESTED's 2 · 3 · 5 aren't measured values; they're the values first chosen.
+- **The limit numbers are guesses.** 3, 5, 10 and NESTED's 2, 3, 5 are the values I first picked. I never measured them.
 
 One last thought. Rank in human organizations exists because people hold different permissions and information. For AI workers running the same model with the same permissions, reporting lines only added rules. What was needed wasn't rank but **limits that keep work from spreading**. (This is my opinion.)
 
