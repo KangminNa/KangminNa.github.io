@@ -91,14 +91,14 @@ const ko: Profile = {
 			points: [
 				'기억은 서버에 모으고 생각과 실행은 각 컴퓨터에서. 서버에는 AI를 두지 않고 원본 세션·권한·승인만 맡김',
 				'벡터 검색 대신 빠른 모델이 세션을 고르고, 개수·시간·순서는 코드가 제한',
-				'필요한 세션을 찾은 비율 43% → 84~86%, 고른 세션이 맞은 비율 10% → 84~88% (질문 22개, 본인 세션 기준)',
+				'낱말 점수로 고를 때보다 필요한 세션을 찾은 비율 43% → 84~86%, 고른 세션이 맞은 비율 10% → 84~88% (질문 22개, 본인 세션 기준)',
 				'되돌리기 어려운 일은 사람이 승인. 동료의 세션을 이어받아도 그 사람의 권한은 넘어오지 않음',
 			],
 		},
 		{
 			name: 'Naru',
 			href: 'https://github.com/KangminNa/Naru',
-			period: '2026.09 – 2026.10',
+			period: '2026.07 – 2026.10',
 			stack: 'Go · Caddy · Docker · SQLite',
 			q: '설정 변경과 배포가 실패해도 서비스가 끊기지 않으려면?',
 			points: [
@@ -229,14 +229,14 @@ const en: Profile = {
 			points: [
 				'Memory lives on the server, thinking and execution on each computer. No AI on the server: it only holds original sessions, permissions and approvals',
 				'A fast model picks sessions instead of vector search, while code limits count, time and order',
-				'Share of needed sessions found went from 43% to 84–86%, and share of picked sessions that were right from 10% to 84–88% (22 questions, my own sessions)',
+				'Compared with keyword scoring, needed sessions found rose from 43% to 84–86%, and picked sessions that were right from 10% to 84–88% (22 questions, my own sessions)',
 				'A human approves anything hard to undo. Taking over a teammate’s session never carries over their permissions',
 			],
 		},
 		{
 			name: 'Naru',
 			href: 'https://github.com/KangminNa/Naru',
-			period: '2026.09 – 2026.10',
+			period: '2026.07 – 2026.10',
 			stack: 'Go · Caddy · Docker · SQLite',
 			q: 'How do you keep a service up when a config change or a deploy fails?',
 			points: [
