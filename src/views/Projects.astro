@@ -1,5 +1,6 @@
 ---
 import { PROJECTS } from '../consts';
+import { CASE_SLUGS } from '../data/cases';
 import { langOf, localize, ui } from '../i18n';
 import Base from '../layouts/Base.astro';
 import { featuredOf, getPosts, seriesOf } from '../lib/posts';
@@ -22,6 +23,9 @@ const inSeries = (list: typeof posts, key: string) => list.filter((p) => seriesO
 				<p>{lang === 'en' ? p.descEn : p.desc}</p>
 				{p.series && (
 					<ul class="related">
+						{(CASE_SLUGS as readonly string[]).includes(p.series) && (
+							<li><a class="case" href={localize(`/projects/${p.series}/`, lang)}>{t.caseLink}</a></li>
+						)}
 						{inSeries(featured, p.series).map((post) => (
 							<li><a href={localize(`/blog/${post.id}/`, lang)}>{post.data.title}</a></li>
 						))}
@@ -67,6 +71,9 @@ const inSeries = (list: typeof posts, key: string) => list.filter((p) => seriesO
 		margin: 0.35rem 0 0;
 		color: var(--muted);
 		font-size: 0.92rem;
+	}
+	.case {
+		font-weight: 600;
 	}
 	.related {
 		margin: 0.5rem 0 0;

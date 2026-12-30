@@ -1,0 +1,203 @@
+---
+import { CASE_REPO, CASES, type CaseSlug } from '../data/cases';
+import { langOf, localize, ui } from '../i18n';
+import Base from '../layouts/Base.astro';
+import { featuredOf, getPosts, seriesOf } from '../lib/posts';
+
+interface Props {
+	slug: CaseSlug;
+}
+
+const { slug } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const t = ui(lang);
+const c = CASES[lang][slug];
+const posts = await getPosts(lang);
+const series = posts.filter((p) => seriesOf(p)?.key === slug);
+const featured = featuredOf(posts).filter((p) => seriesOf(p)?.key === slug);
+---
+
+<Base title={`${c.name}: ${c.tagline}`} description={`${c.q} ${c.problem}`}>
+	<p class="back"><a href={localize('/projects/', lang)}>{t.backToProjects}</a></p>
+	<h1>{c.name}</h1>
+	<p class="tagline">{c.tagline}</p>
+	<p class="meta">{c.period}<br />{c.stack}</p>
+	<p class="q">{c.q}</p>
+	<p>{c.problem}</p>
+
+	<h2>{c.options.title}</h2>
+	<div class="scroll">
+		<table>
+			<thead><tr>{c.options.head.map((h) => <th>{h}</th>)}</tr></thead>
+			<tbody>
+				{c.options.rows.map((r) => (
+					<tr class:list={{ picked: r.picked }}>
+						<td>{r.name}</td>
+						<td class="verdict">{r.verdict}</td>
+						<td class="why">{r.why}</td>
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+
+	<h2>{c.flow.title}</h2>
+	<ol class="flow">
+		{c.flow.steps.map((s) => <li><strong>{s.name}</strong><span>{s.note}</span></li>)}
+	</ol>
+	{c.flow.note && <p>{c.flow.note}</p>}
+
+	<h2>{c.proof.title}</h2>
+	<div class="scroll">
+		<table>
+			<thead><tr>{c.proof.head.map((h) => <th>{h}</th>)}</tr></thead>
+			<tbody>{c.proof.rows.map((r) => <tr>{r.map((v) => <td>{v}</td>)}</tr>)}</tbody>
+		</table>
+	</div>
+	<dl>
+		{c.proof.notes.map((n) => <div><dt>{n.label}</dt><dd>{n.text}</dd></div>)}
+	</dl>
+
+	<h2>{c.wrong.title}</h2>
+	<ul>{c.wrong.items.map((x) => <li>{x}</li>)}</ul>
+
+	{c.roles && (
+		<>
+			<h2>{c.roles.title}</h2>
+			<dl>{c.roles.items.map((n) => <div><dt>{n.label}</dt><dd>{n.text}</dd></div>)}</dl>
+		</>
+	)}
+
+	<h2>{t.readMore}</h2>
+	<ul>
+		{featured.map((p) => <li><a href={localize(`/blog/${p.id}/`, lang)}>{p.data.title}</a></li>)}
+		<li><a href={localize(`/tags/${slug}/`, lang)}>{t.seriesAll(series.length)}</a></li>
+		<li><a href={CASE_REPO[slug]} target="_blank" rel="noopener">GitHub</a></li>
+	</ul>
+</Base>
+
+<style>
+	.back {
+		margin: 0 0 1.5rem;
+		font-size: 0.92rem;
+	}
+	h1 {
+		font-size: 1.6rem;
+		letter-spacing: -0.02em;
+		margin: 0;
+	}
+	.tagline {
+		margin: 0.2rem 0 0.4rem;
+	}
+	.meta {
+		margin: 0 0 1.75rem;
+		color: var(--muted);
+		font-size: 0.88rem;
+	}
+	.q {
+		margin: 0 0 0.75rem;
+		padding-left: 0.75rem;
+		border-left: 3px solid var(--fg);
+		font-size: 1.1rem;
+		font-weight: 700;
+	}
+	h2 {
+		font-size: 1.15rem;
+		margin: 2.75rem 0 0.75rem;
+	}
+	.scroll {
+		overflow-x: auto;
+	}
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.92rem;
+		line-height: 1.6;
+	}
+	th,
+	td {
+		padding: 0.6rem 0.7rem 0.6rem 0;
+		border-bottom: 1px solid var(--line);
+		text-align: left;
+		vertical-align: top;
+	}
+	th {
+		color: var(--muted);
+		font-weight: 600;
+	}
+	.verdict {
+		white-space: nowrap;
+	}
+	.picked td {
+		font-weight: 600;
+	}
+	.flow {
+		list-style: none;
+		display: flex;
+		gap: 1.75rem;
+		margin: 0 0 1rem;
+		padding: 0;
+	}
+	.flow li {
+		position: relative;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		padding: 0.7rem 0.5rem;
+		border: 1px solid var(--muted);
+		border-radius: 6px;
+		text-align: center;
+		font-size: 0.9rem;
+		line-height: 1.45;
+	}
+	.flow span {
+		color: var(--muted);
+		font-size: 0.82rem;
+	}
+	.flow li + li::before {
+		content: '→';
+		position: absolute;
+		left: -1.4rem;
+		top: 50%;
+		transform: translateY(-50%);
+		color: var(--muted);
+	}
+	dl {
+		margin: 1rem 0 0;
+	}
+	dl div {
+		display: flex;
+		gap: 0.75rem;
+		margin: 0.4rem 0;
+	}
+	dt {
+		flex: 0 0 3.5rem;
+		font-weight: 700;
+	}
+	dd {
+		margin: 0;
+	}
+	ul {
+		margin: 0;
+		padding-left: 1.2rem;
+	}
+	li {
+		margin: 0.3rem 0;
+	}
+	@media (max-width: 560px) {
+		.flow {
+			flex-direction: column;
+			gap: 1.6rem;
+		}
+		.flow li {
+			margin: 0;
+		}
+		.flow li + li::before {
+			content: '↓';
+			left: 50%;
+			top: -1.55rem;
+			transform: translateX(-50%);
+		}
+	}
+</style>
