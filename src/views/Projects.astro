@@ -1,10 +1,14 @@
 ---
 import { PROJECTS } from '../consts';
-import { langOf, ui } from '../i18n';
+import { langOf, localize, ui } from '../i18n';
 import Base from '../layouts/Base.astro';
+import { featuredOf, getPosts, seriesOf } from '../lib/posts';
 
 const lang = langOf(Astro.url.pathname);
 const t = ui(lang);
+const posts = await getPosts(lang);
+const featured = featuredOf(posts);
+const inSeries = (list: typeof posts, key: string) => list.filter((p) => seriesOf(p)?.key === key);
 ---
 
 <Base title={t.projectsTitle} description={t.projectsDescription}>
@@ -16,6 +20,14 @@ const t = ui(lang);
 					<span class="lang">{p.lang}</span>
 				</a>
 				<p>{lang === 'en' ? p.descEn : p.desc}</p>
+				{p.series && (
+					<ul class="related">
+						{inSeries(featured, p.series).map((post) => (
+							<li><a href={localize(`/blog/${post.id}/`, lang)}>{post.data.title}</a></li>
+						))}
+						<li><a href={localize(`/tags/${p.series}/`, lang)}>{t.seriesAll(inSeries(posts, p.series).length)}</a></li>
+					</ul>
+				)}
 			</li>
 		))}
 	</ul>
@@ -27,21 +39,21 @@ const t = ui(lang);
 		margin: 0;
 		padding: 0;
 	}
-	.projects li {
+	.projects > li {
 		padding: 1.1rem 0;
 		border-bottom: 1px solid var(--line);
 	}
-	.projects li:first-child {
+	.projects > li:first-child {
 		border-top: 1px solid var(--line);
 	}
-	.projects a {
+	.projects > li > a {
 		display: flex;
 		justify-content: space-between;
 		align-items: baseline;
 		color: var(--fg);
 		text-decoration: none;
 	}
-	.projects a:hover .name {
+	.projects > li > a:hover .name {
 		color: var(--accent);
 	}
 	.name {
@@ -54,6 +66,11 @@ const t = ui(lang);
 	.projects p {
 		margin: 0.35rem 0 0;
 		color: var(--muted);
+		font-size: 0.92rem;
+	}
+	.related {
+		margin: 0.5rem 0 0;
+		padding-left: 1.2rem;
 		font-size: 0.92rem;
 	}
 </style>

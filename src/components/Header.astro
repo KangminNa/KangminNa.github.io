@@ -16,7 +16,7 @@ const nav = [
 	{ href: '/search/', label: t.nav.search },
 ];
 const isActive = (href: string) =>
-	href === '/' ? path === '/' || path.startsWith('/blog/') || path.startsWith('/tags/') : path.startsWith(href);
+	href === '/' ? path === '/' || path.startsWith('/blog/') || path.startsWith('/tags/') || path.startsWith('/news/') : path.startsWith(href);
 
 // 다른 언어 판이 있으면 그 페이지로, 없으면 그 언어의 첫 화면으로.
 const other: Lang = lang === 'ko' ? 'en' : 'ko';

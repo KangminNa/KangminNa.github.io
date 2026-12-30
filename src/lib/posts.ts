@@ -1,4 +1,5 @@
 import { type CollectionEntry, getCollection } from 'astro:content';
+import { FEATURED, NEWS_TAGS } from '../consts';
 import type { Lang } from '../i18n';
 
 export type Post = CollectionEntry<'blog'> | CollectionEntry<'blogEn'>;
@@ -8,6 +9,18 @@ const COLLECTION = { ko: 'blog', en: 'blogEn' } as const;
 export async function getPosts(lang: Lang = 'ko'): Promise<Post[]> {
 	const posts: Post[] = await getCollection(COLLECTION[lang], ({ data }) => !data.draft);
 	return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+}
+
+/** 뉴스·트렌드 정리 글인가. 첫 화면에서 빼고 /news/에 모은다. */
+export const isNews = (post: Post) => post.data.tags.some((tag) => NEWS_TAGS.includes(tag));
+
+/** 대표 글. FEATURED에 적은 순서대로. 없는 id면 빌드를 멈춰 알린다. */
+export function featuredOf(posts: Post[]) {
+	return FEATURED.map((id) => {
+		const post = posts.find((p) => p.id === id);
+		if (!post) throw new Error(`대표 글이 없습니다: ${id} (src/consts.ts의 FEATURED)`);
+		return post;
+	});
 }
 
 /** 다른 언어 판이 있는 글 id. 언어 전환 링크와 hreflang에 쓴다. */
