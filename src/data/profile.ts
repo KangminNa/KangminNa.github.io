@@ -27,26 +27,38 @@ type Profile = {
 const ko: Profile = {
 	title: '소개',
 	description:
-		'ERP 코어와 사내 프레임워크를 만드는 백엔드 개발자 Kangmin Na의 경력과 프로젝트. Go·TypeScript로 리버스 프록시 Naru, AI 에이전트 런타임 Moida를 만들었습니다.',
-	headline: 'ERP 코어와 사내 프레임워크를 만드는 백엔드 개발자입니다.',
+		'ERP 코어와 사내 ORM·검색엔진을 만드는 백엔드 개발자 Kangmin Na의 경력과 프로젝트. 리버스 프록시 Naru, 여러 AI의 세션을 관리하는 에이전트 Moida를 만들었습니다.',
+	headline: '코드가 바뀌어도 규칙은 남도록, 상태와 정책의 경계를 설계하는 백엔드 개발자입니다.',
 	intro: [
-		'이카운트에서 여러 업무 도메인이 함께 쓰는 비즈니스 코어와 검색엔진 프레임워크를 개발하고, 팀 RAG를 구축하며 개발 조직의 AX를 맡고 있습니다.',
-		'서비스 기능보다 그 뒤에서 시스템이 안전하게 돌아가는 구조를 고민합니다. 중복 없는 공통 코어, 실패해도 끊기지 않는 배포, 모델이 지시를 어겨도 사고로 번지지 않는 AI 실행 환경처럼요. 고민은 직접 만들어 운영해 보며 확인합니다.',
+		'이카운트의 코어 개발자로서 사내 ORM·검색엔진과 여러 업무가 함께 쓰는 비즈니스 코어를 개발하고, 팀 위키와 RAG를 만들며 개발 조직의 AX를 맡고 있습니다.',
+		'서비스 기능보다 그 뒤에서 시스템이 안전하게 돌아가는 구조를 고민합니다. 개인 프로젝트에서는 같은 고민을 LLM과 런타임 사이로 넓혀, 모델이 할 일과 코드가 지킬 일을 나누고 있습니다. 고민은 직접 만들어 운영해 보며 확인합니다.',
 	],
 	headings: { career: '경력', projects: '개인 프로젝트', team: '팀 프로젝트', education: '학력' },
 	career: [
 		{
 			org: '이카운트',
-			role: '선임연구원 · 정규직',
+			role: '선임연구원 · 코어 개발 · 정규직',
 			period: '2024.12 – 현재',
 			summary: 'ERP 서버와 사내 프레임워크(C++, TypeScript, 자체 JS 인터프리터)를 개발합니다.',
 			items: [
 				{
-					title: 'ERP 비즈니스 코어 일반화',
-					q: '여러 업무 도메인이 같은 규칙을 각자 구현하는 중복을 어떻게 없앨까?',
-					points: ['도메인마다 흩어진 공통 로직을 하나의 코어로 묶어 설계·개발'],
+					title: '사내 ORM·검색엔진',
+					q: '개발자는 무엇을 찾을지만 말하고, 빠르게 찾는 방법은 엔진이 책임지게 하려면?',
+					points: [
+						'회사가 설정한 권한과 사용자가 설정한 허용 권한을 조회에 함께 적용하는 공통 방식 개발. 매번 하드코딩하던 조건을 옵션 하나로 설정하고, 기본 권한을 적용',
+						'업무 개발자가 view를 직접 작성하지 않고 쓰는 조회 함수를 제공해 학습 비용을 줄임',
+					],
 				},
-				{ title: '검색엔진 프레임워크', points: ['프레임워크 안의 검색엔진 관련 기능 개발'] },
+				{
+					title: 'ERP 비즈니스 코어 일반화',
+					q: '여러 업무에 공통된 데이터 모델을 어떤 규칙으로 정리해야, 코드가 바뀌어도 규칙이 남을까?',
+					points: ['공통은 규칙으로 풀고 업무 고유 항목은 따로 관리', '상태가 특정 정책에 직접 의존하지 않도록 관심사를 나누는 기준을 세움'],
+				},
+				{
+					title: '팀 위키와 문서 점수화',
+					q: '팀 규칙이 계속 바뀔 때, 지금 믿어도 되는 문서를 어떻게 가려낼까?',
+					points: ['팀 위키를 만들어 규칙과 변경 이력을 관리', '계속 쓰이는 문서에 높은 점수를 줘 팀의 공통 context로 사용'],
+				},
 				{ title: '팀 RAG 구축 · AX', points: ['개발 조직의 AI 전환 업무, 팀 RAG 구축'] },
 			],
 		},
@@ -74,13 +86,13 @@ const ko: Profile = {
 			name: 'Moida',
 			href: 'https://github.com/KangminNa/Moida',
 			period: '2026.10 – 현재',
-			stack: 'NestJS · PostgreSQL · MCP · Docker',
-			q: '지시를 늘 따르지는 않는 AI에게 파일·셸·네트워크 권한을 어떻게 줄까?',
+			stack: 'TypeScript · NestJS · Next.js · PostgreSQL · MCP · Tauri',
+			q: '지난 작업의 맥락을 AI에게 정확히 전달하려면?',
 			points: [
-				'서버·러너·작업공간을 분리. 서버에는 AI를 두지 않고 데이터·권한·승인만 맡김',
-				'AI가 바깥과 닿는 창구를 Skill(하는 법)과 함수(MCP 도구) 두 가지로 한정, 작업마다 일회성 토큰',
-				'지시를 어긴 규칙이 보안·돈·되돌릴 수 없는 일에 닿으면 런타임 검사로 승격',
-				'발행·전송·삭제는 사람 승인 뒤 AI 없는 러너가 실행',
+				'기억은 서버에 모으고 생각과 실행은 각 컴퓨터에서. 서버에는 AI를 두지 않고 원본 세션·권한·승인만 맡김',
+				'벡터 검색 대신 빠른 모델이 세션을 고르고, 개수·시간·순서는 코드가 제한',
+				'필요한 세션을 찾은 비율 43% → 84~86%, 고른 세션이 맞은 비율 10% → 84~88% (질문 22개, 본인 세션 기준)',
+				'되돌리기 어려운 일은 사람이 승인. 동료의 세션을 이어받아도 그 사람의 권한은 넘어오지 않음',
 			],
 		},
 		{
@@ -94,6 +106,14 @@ const ko: Profile = {
 				'새 컨테이너가 응답한 뒤에만 옛 것을 내리는 무중단 배포. 재배포 중 요청 3,657건 모두 200 (로컬 측정)',
 				'v1(Node) → v2(Go) 재작성, 설계 규칙은 아키텍처 테스트로 강제하고 외부 의존성은 2개',
 			],
+		},
+		{
+			name: '여백 (yeobaek)',
+			href: 'https://github.com/KangminNa/yeobaek',
+			period: '2026.12 – 현재',
+			stack: 'Rust · Tauri 2 · TypeScript · CodeMirror 6 · SQLite',
+			q: 'AI가 글을 대신 쓰지 않으면서 쓰는 사람을 도우려면?',
+			points: ['글은 사람이 쓰고, AI는 옆 패널에서 맥락·자료·반박만 건넴. 자동 제안은 기본으로 꺼 둠'],
 		},
 		{
 			name: 'ProjectSignal',
@@ -145,26 +165,38 @@ const ko: Profile = {
 const en: Profile = {
 	title: 'About',
 	description:
-		'Career and projects of Kangmin Na, a backend developer building ERP core and in-house frameworks. Built Naru, a reverse proxy in Go, and Moida, an AI agent runtime in TypeScript.',
-	headline: 'Backend developer building ERP core and in-house frameworks.',
+		'Career and projects of Kangmin Na, a backend developer building ERP core and an in-house ORM and search engine. Built Naru, a reverse proxy in Go, and Moida, an agent that manages sessions from many AIs.',
+	headline: 'Backend developer who designs the line between state and policy, so rules outlive the code.',
 	intro: [
-		'At ECOUNT I build the business core shared by many business domains and a search engine framework, set up our team RAG, and lead AI transformation (AX) for the engineering org.',
-		'I care less about service features and more about the structure that keeps systems running safely behind them: a shared core with no duplication, deploys that do not drop traffic when they fail, and an AI runtime where a model ignoring instructions does not turn into an incident. I check these ideas by building and running them myself.',
+		'As a core developer at ECOUNT I build the in-house ORM and search engine and the business core shared by many domains, set up our team wiki and RAG, and work on AI transformation (AX) for the engineering org.',
+		'I care less about service features and more about the structure that keeps systems running safely behind them. In my own projects I take the same question to the space between LLMs and the runtime, separating what the model decides from what code must guarantee. I check these ideas by building and running them myself.',
 	],
 	headings: { career: 'Experience', projects: 'Personal projects', team: 'Team projects', education: 'Education' },
 	career: [
 		{
 			org: 'ECOUNT',
-			role: 'Senior Researcher · Full-time',
+			role: 'Senior Researcher · Core development · Full-time',
 			period: '2024.12 – present',
 			summary: 'I develop the ERP server and in-house frameworks (C++, TypeScript, an in-house JS interpreter).',
 			items: [
 				{
-					title: 'Generalizing the ERP business core',
-					q: 'How do we remove the duplication of each business domain implementing the same rules on its own?',
-					points: ['Designed and built one core that gathers common logic scattered across domains'],
+					title: 'In-house ORM and search engine',
+					q: 'How do developers say only what to find, while the engine takes care of finding it fast?',
+					points: [
+						'Built a shared way to apply company-set permissions and user-set allowances to every query. Conditions once hardcoded each time became a single option, with default permissions applied',
+						'Provided query functions so product developers no longer write views by hand, which cut the learning cost',
+					],
 				},
-				{ title: 'Search engine framework', points: ['Developed search engine features inside the framework'] },
+				{
+					title: 'Generalizing the ERP business core',
+					q: 'What rules should organize the data model shared by many business domains, so the rules outlive the code?',
+					points: ['Common parts are expressed as rules, and domain-specific items are managed separately', 'Set criteria for separating concerns so that state does not depend directly on a specific policy'],
+				},
+				{
+					title: 'Team wiki and document scoring',
+					q: 'When team rules keep changing, how do you tell which documents to trust now?',
+					points: ['Built a team wiki to manage rules and their history', 'Documents that keep being used score higher and become the shared context of the team'],
+				},
 				{ title: 'Team RAG · AX', points: ['AI transformation work for the engineering org, building the team RAG'] },
 			],
 		},
@@ -192,13 +224,13 @@ const en: Profile = {
 			name: 'Moida',
 			href: 'https://github.com/KangminNa/Moida',
 			period: '2026.10 – present',
-			stack: 'NestJS · PostgreSQL · MCP · Docker',
-			q: 'How do you give file, shell and network access to an AI that does not always follow instructions?',
+			stack: 'TypeScript · NestJS · Next.js · PostgreSQL · MCP · Tauri',
+			q: 'How do you hand an AI the right context from past work?',
 			points: [
-				'Split server, runner and workspace. No AI on the server: it only holds data, permissions and approvals',
-				'AI reaches the outside world through two doors only, Skills (how-to) and functions (MCP tools), with a one-time token per task',
-				'When a rule the model broke touches security, money or something irreversible, it is promoted to a runtime check',
-				'Publishing, sending and deleting run on an AI-free runner only after a human approves',
+				'Memory lives on the server, thinking and execution on each computer. No AI on the server: it only holds original sessions, permissions and approvals',
+				'A fast model picks sessions instead of vector search, while code limits count, time and order',
+				'Share of needed sessions found went from 43% to 84–86%, and share of picked sessions that were right from 10% to 84–88% (22 questions, my own sessions)',
+				'A human approves anything hard to undo. Taking over a teammate’s session never carries over their permissions',
 			],
 		},
 		{
@@ -212,6 +244,14 @@ const en: Profile = {
 				'Zero-downtime deploys that stop the old container only after the new one responds. All 3,657 requests during a redeploy returned 200 (local measurement)',
 				'Rewrote v1 (Node) as v2 (Go); design rules enforced by architecture tests, only 2 external dependencies',
 			],
+		},
+		{
+			name: 'yeobaek',
+			href: 'https://github.com/KangminNa/yeobaek',
+			period: '2026.12 – present',
+			stack: 'Rust · Tauri 2 · TypeScript · CodeMirror 6 · SQLite',
+			q: 'How can AI help a writer without writing for them?',
+			points: ['The person writes; AI only offers context, sources and counterarguments in a side panel. Automatic suggestions are off by default'],
 		},
 		{
 			name: 'ProjectSignal',

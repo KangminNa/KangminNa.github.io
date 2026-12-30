@@ -1,13 +1,15 @@
 ---
-import FormattedDate from '../components/FormattedDate.astro';
+import PostItems from '../components/PostItems.astro';
 import { SITE_TITLE } from '../consts';
 import { langOf, localize, ui } from '../i18n';
 import Base from '../layouts/Base.astro';
-import { getPosts } from '../lib/posts';
+import { featuredOf, getPosts, isNews } from '../lib/posts';
 
 const lang = langOf(Astro.url.pathname);
 const t = ui(lang);
-const posts = await getPosts(lang);
+const all = await getPosts(lang);
+const posts = all.filter((p) => !isNews(p));
+const newsCount = all.length - posts.length;
 ---
 
 <Base title={SITE_TITLE} description={t.siteDescription}>
@@ -17,21 +19,27 @@ const posts = await getPosts(lang);
 	{posts.length === 0 ? (
 		<p class="empty">{t.noPosts}</p>
 	) : (
-		<ul class="posts">
-			{posts.map((post) => (
-				<li>
-					<a href={localize(`/blog/${post.id}/`, lang)}>
-						<span class="title">{post.data.title}</span>
-						<FormattedDate date={post.data.pubDate} />
-					</a>
-					{post.data.description && <p class="desc">{post.data.description}</p>}
-				</li>
-			))}
-		</ul>
+		<>
+			<h2>{t.featured}</h2>
+			<PostItems posts={featuredOf(posts)} />
+			<h2>{t.allPosts}</h2>
+			<PostItems posts={posts} />
+		</>
 	)}
+	{newsCount > 0 && <p class="more"><a href={localize('/news/', lang)}>{t.newsLink(newsCount)}</a></p>}
 </Base>
 
 <style>
+	h2 {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--muted);
+		margin: 2.5rem 0 0.6rem;
+	}
+	.more {
+		margin: 1.5rem 0 0;
+		font-size: 0.92rem;
+	}
 	.search {
 		margin-bottom: 1.5rem;
 	}
@@ -50,44 +58,6 @@ const posts = await getPosts(lang);
 		border-color: var(--accent);
 	}
 	.empty {
-		color: var(--muted);
-	}
-	.posts {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-	.posts li {
-		padding: 1.1rem 0;
-		border-bottom: 1px solid var(--line);
-	}
-	.posts li:first-child {
-		border-top: 1px solid var(--line);
-	}
-	.posts a {
-		display: flex;
-		justify-content: space-between;
-		align-items: baseline;
-		gap: 1rem;
-		color: var(--fg);
-		text-decoration: none;
-	}
-	.posts a:hover .title {
-		color: var(--accent);
-	}
-	.title {
-		font-size: 0.98rem;
-		font-weight: 600;
-	}
-	.posts :global(time) {
-		font-size: 0.98rem;
-		flex-shrink: 0;
-		color: var(--muted);
-		font-variant-numeric: tabular-nums;
-	}
-	.desc {
-		font-size: 0.88rem;
-		margin: 0.35rem 0 0;
 		color: var(--muted);
 	}
 </style>

@@ -31,13 +31,30 @@ export const PERSON_EN = {
 
 export const personOf = (lang: 'ko' | 'en') => (lang === 'en' ? PERSON_EN : PERSON);
 
-export const PROJECTS = [
+/** 첫 화면 맨 위에 고정하는 대표 글(글 id). 적은 순서대로 보인다. */
+export const FEATURED = ['moida-06-team', 'naru-06-caddy', 'naru-07-go-rewrite'];
+
+/** 뉴스·트렌드 정리 글의 태그. 이 태그가 있으면 첫 화면 대신 /news/에 모은다. */
+export const NEWS_TAGS = ['dev-news', 'github-trending'];
+
+type ProjectLink = {
+	name: string;
+	href: string;
+	desc: string;
+	descEn: string;
+	lang: string;
+	/** 연재 태그. 있으면 프로젝트 화면에 대표 글과 "연재 전체" 링크가 붙는다. */
+	series?: string;
+};
+
+export const PROJECTS: ProjectLink[] = [
 	{
 		name: 'Moida',
 		href: 'https://github.com/KangminNa/Moida',
-		desc: '지시를 늘 따르지는 않는 AI에게 권한을 어떻게 줄까 — AI 에이전트 런타임',
-		descEn: 'How do you give file, shell and network access to an AI that does not always follow instructions? An AI agent runtime',
+		desc: '지난 작업의 맥락을 AI에게 정확히 전달하려면 — 여러 AI와 세션을 한곳에서 관리하는 오픈소스 에이전트',
+		descEn: 'How do you hand an AI the right context from past work? An open-source agent that manages many AIs and their sessions in one place',
 		lang: 'TypeScript',
+		series: 'moida',
 	},
 	{
 		name: 'Naru',
@@ -45,6 +62,14 @@ export const PROJECTS = [
 		desc: '설정·배포가 실패해도 서비스가 끊기지 않으려면 — 리버스 프록시·배포 도구',
 		descEn: 'How do you keep a service up when a config change or deploy fails? A reverse proxy and deploy tool',
 		lang: 'Go',
+		series: 'naru',
+	},
+	{
+		name: '여백 (yeobaek)',
+		href: 'https://github.com/KangminNa/yeobaek',
+		desc: 'AI가 글을 대신 쓰지 않으면서 쓰는 사람을 도우려면 — 글쓰기 데스크톱 앱',
+		descEn: 'How can AI help a writer without writing for them? A desktop writing app',
+		lang: 'Rust',
 	},
 	{
 		name: 'ProjectSignal',

@@ -21,6 +21,7 @@ npm run check:writing    # 글쓰기 규칙 검사 (-- <글 주소>로 한 편�
 
 - 화면은 `src/views/*.astro` 하나가 두 언어를 처리한다. `src/pages/`와 `src/pages/en/`의 파일은 view를 불러 쓰기만 한다.
 - 화면 문구는 `src/i18n.ts`, 소개 내용은 `src/data/profile.ts`, 사이트 정보·프로젝트 목록은 `src/consts.ts`.
+- 첫 화면 대표 글은 `src/consts.ts`의 `FEATURED`에 글 id로 적는다. `NEWS_TAGS` 태그가 붙은 뉴스 글은 첫 화면 대신 `/news/`에 모인다.
 - SEO: 메타·hreflang·구조화 데이터는 `src/components/BaseHead.astro`, 글별 구조화 데이터는 `src/layouts/BlogPost.astro`.
 - `public/googled73a7b3c95870daf.html`(Search Console 소유 확인)과 `public/ads.txt`(애드센스)는 지우지 않는다.
 
